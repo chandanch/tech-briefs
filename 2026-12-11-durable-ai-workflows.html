@@ -8,16 +8,33 @@
   <style>
     @media print { pre { white-space: pre-wrap !important; } }
   </style>
-</head>
-<body style="margin:0;background:#f8f7f1;color:#182d29;font:16px/1.65 Arial,sans-serif;">
-<main style="max-width:760px;margin:0 auto;padding:30px 18px 44px;">
-<article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
 
-  <header style="border-top:5px solid #125f51;border-bottom:1px solid #c8d5ca;padding:13px 0 22px;">
-    <p style="margin:0 0 9px;color:#125f51;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">Tech brief · <time datetime="2026-12-11">11 December 2026</time></p>
-    <h1 style="margin:0 0 12px;font: bold clamp(32px,6vw,56px)/1.1 Georgia,serif;letter-spacing:-.025em;">Durable AI workflows for permit intake</h1>
-    <p style="margin:0;color:#425b54;font-size:19px;">Let AI draft a checklist, give an officer the final say, and make sure a restart can’t send the applicant the same notice twice.</p>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
+</head>
+<body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+
+<main>
+<article>
+
+
+  <header>
+    <p>Tech brief · <time datetime="2026-12-11">11 December 2026</time></p>
+    <h1>Durable AI workflows for permit intake</h1>
+    <p class="lede">Let AI draft a checklist, give an officer the final say, and make sure a restart can’t send the applicant the same notice twice.</p>
   </header>
 
   <section style="margin-top:30px;" aria-labelledby="problem">
@@ -98,5 +115,11 @@ for row in db.execute("SELECT case_id, revision, kind FROM outbox"):
   </section>
 </article>
 </main>
+
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
 </body>
 </html>

@@ -12,8 +12,25 @@ header{border-top:.36rem solid var(--accent);border-bottom:1px solid var(--line)
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.55rem}table{border-collapse:collapse;width:100%;min-width:36rem;font-size:.96rem}th,td{text-align:left;vertical-align:top;padding:.7rem .8rem;border-bottom:1px solid var(--line)}th{background:#eee9f2}tr:last-child td{border-bottom:0}
 pre{background:var(--code);color:#edf0f4;overflow:auto;border-radius:.6rem;padding:1.1rem 1.25rem;font-size:.85rem;line-height:1.5;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;color:#68528c}.k{color:#add7ff}.s{color:#bde8af}.n{color:#f2bce5}.c{color:#bfc6d0}.f{color:#f3d69e}
 ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}@media(max-width:46rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
-</style></head><body><main><article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+</style>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
+</head><body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+
 
 <header><div class="date">Tech brief · <time datetime="2026-12-16">16 December 2026</time> · Knowledge graphs / AI architecture</div><h1>Put a SHACL gate before your AI knowledge graph</h1><p class="lede">An LLM can extract useful entities and relationships from documents. SHACL gives your team a repeatable way to reject malformed graph facts before they become shared knowledge.</p></header>
 
@@ -124,4 +141,10 @@ Path(<span class="s">"validation-report.ttl"</span>).write_text(
 <li><a href="https://neo4j.com/labs/neosemantics/">Neo4j neosemantics</a> — RDF and SHACL support and availability.</li>
 <li><a href="https://learn.microsoft.com/en-us/azure/horizondb/graph/build-knowledge-graph-ai-pipelines">Microsoft Learn: Azure HorizonDB AI Pipelines knowledge graph</a> — validate-before-load pattern.</li>
 </ol><p>Checked 16 December 2026. The government scenario and Azure mapping are illustrative. SHACL 1.2 is under active development; this brief uses the established W3C SHACL Recommendation.</p></section>
-</article></main></body></html>
+</article></main>
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
+</body></html>

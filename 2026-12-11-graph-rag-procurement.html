@@ -59,11 +59,28 @@
       pre { white-space: pre-wrap; background: #f2f5ed; color: #172b28; }
     }
   </style>
+
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
 </head>
 <body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+
 <main>
   <article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
 
     <header>
       <p class="date">Tech brief · <time datetime="2026-12-11">11 December 2026</time></p>
@@ -168,5 +185,11 @@ for row in rows:
     </section>
   </article>
 </main>
+
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
 </body>
 </html>

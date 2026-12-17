@@ -24,9 +24,26 @@
     ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}
     @media(max-width:43rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
   </style>
+
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
 </head>
-<body><main><article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+<body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+
 
 <header><div class="date">Tech brief · <time datetime="2026-12-13">13 December 2026</time> · Agent architecture</div>
   <h1>Test the agent's decisions, not just its answer</h1>
@@ -135,4 +152,10 @@ failures = []
   <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/continuous-scheduled-evaluation">Microsoft Learn: Continuous and scheduled evaluation</a> — ongoing scoring and agent scope.</li>
   <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/evaluation">Microsoft Learn: Agent Framework evaluation</a> — local checks and tool-aware evaluation.</li>
 </ol><p>Sources checked 13 December 2026. The municipal scenario, code adapter schema, and pilot thresholds are illustrative recommendations.</p></section>
-</article></main></body></html>
+</article></main>
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
+</body></html>

@@ -39,9 +39,26 @@
     @media(max-width:43rem) { .flow { grid-template-columns:1fr; } .step { min-height:0; } }
     @media print { body { background:#fff; } main { width:100%; padding:0; } pre { white-space:pre-wrap; break-inside:avoid; } .step { break-inside:avoid; } }
   </style>
+
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
 </head>
-<body><main><article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+<body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+
 
   <header>
     <div class="eyebrow">Tech brief · <time datetime="2026-12-12">12 December 2026</time> · AI architecture / Azure</div>
@@ -160,4 +177,10 @@ KB_NAME = <span class="st">"inspection-kb"</span>
     </ol>
     <p>Checked 12 December 2026. The government scenario and pilot numbers are illustrative design recommendations, not Microsoft product claims.</p>
   </section>
-</article></main></body></html>
+</article></main>
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
+</body></html>

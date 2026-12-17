@@ -130,12 +130,29 @@ pre code{overflow-wrap:normal}
 @media print{@page{margin:16mm}body{background:white;font-size:10.5pt}.wrap{width:100%}.layout,.hero{display:block}.hero{padding:20px 0}.puzzle{margin-top:18px}.puzzle,.code,.metric,.decision,.note,.track,.fill,svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:32pt}h2{font-size:23pt}h2,h3,summary,.sectionNo{break-after:avoid}section{padding:20px 0}nav,.screen,button,input,.skip,.end{display:none!important}.diagram,.puzzle,.metrics,tr,blockquote,.note,pre,details,.code,.flowsteps li,.lab figure{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}.lab{padding:12px}a{color:inherit}details{padding-bottom:12px}.sources a:after{content:" (" attr(href) ")";font-size:.76em;overflow-wrap:anywhere}}
 
 </style>
+
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
 </head>
 <body id="top">
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+
 <a class="skip" href="#start">Skip to the tutorial</a>
 <div class="wrap">
 <header class="mast">
-  <a class="mark" href="./index.html#all" aria-label="Back to all tech briefs"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M5 23 16 6 29 23H5" fill="none" stroke="#006c62" stroke-width="2.3"/><circle cx="5" cy="23" r="4.5" fill="#006c62"/><circle cx="16" cy="6" r="4.5" fill="#006c62"/><circle cx="29" cy="23" r="4.5" fill="#d19240"/></svg>Tech Briefs</a>
+  
   <time datetime="2026-12-15">15 December 2026</time>
 </header>
 <div class="hero">
@@ -648,5 +665,11 @@ window.addEventListener('afterprint',()=>expanded.forEach(node=>node.open=false)
 mix();pilot();here();
 
 </script>
+
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
 </body>
 </html>

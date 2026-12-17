@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 460" fill="none">
+  <defs>
+    <style>
+      @media (prefers-reduced-motion:no-preference) {
+        #cap {animation:lift 4.6s ease-out}
+        #glass {animation:float 4.6s ease-out}
+        .signal {stroke-dasharray:9 370;stroke-dashoffset:390;animation:travel 2.2s ease-in-out 2}
+        @keyframes lift {0%{transform:translateY(26px)}24%{transform:translateY(-6px)}52%{transform:translateY(2px)}78%{transform:translateY(-3px)}100%{transform:none}}
+        @keyframes float {0%{transform:translateY(18px)}32%{transform:translateY(-4px)}72%{transform:translateY(2px)}100%{transform:none}}
+        @keyframes travel {from{stroke-dashoffset:390}to{stroke-dashoffset:10}}
+      }
+    </style>
+    <radialGradient id="halo"><stop stop-color="#7feddf" stop-opacity=".35"/><stop offset="1" stop-color="#cff3ef" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fade"><stop offset=".44" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mist"><ellipse cx="300" cy="236" rx="296" ry="224" fill="url(#fade)"/></mask>
+    <pattern id="mesh" width="44" height="24" patternUnits="userSpaceOnUse" x="14" y="0">
+      <path d="M0 0 44 24M44 0 0 24" stroke="#66aaa4" stroke-opacity=".2" stroke-width=".7"/>
+      <circle cx="22" cy="12" r="1.2" fill="#499b97" fill-opacity=".43"/>
+    </pattern>
+    <pattern id="dots" width="13" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".72" fill="#b6fff9" opacity=".48"/></pattern>
+    <linearGradient id="top" x1="0" y1=".2" x2="1" y2=".75"><stop stop-color="#4acfc1"/><stop offset=".4" stop-color="#0cb3a6"/><stop offset=".82" stop-color="#078b88"/><stop offset="1" stop-color="#006969"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#00827d"/><stop offset=".46" stop-color="#006360"/><stop offset=".51" stop-color="#004d4d"/><stop offset="1" stop-color="#057b76"/></linearGradient>
+    <linearGradient id="glassTop" x2=".86" y2=".65"><stop stop-color="#f1fffc" stop-opacity=".86"/><stop offset=".55" stop-color="#9de9df" stop-opacity=".85"/><stop offset="1" stop-color="#4bc6bb" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="glassSide"><stop stop-color="#c6faf2"/><stop offset=".35" stop-color="#70cfc2"/><stop offset=".49" stop-color="#c9fff9"/><stop offset=".53" stop-color="#3db6ad"/><stop offset="1" stop-color="#96e6d9"/></linearGradient>
+    <linearGradient id="silver" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#edf9f7"/></linearGradient>
+    <filter id="blur" x="-50%" y="-60%" width="200%" height="240%"><feGaussianBlur stdDeviation="13"/></filter>
+    <filter id="soft" x="-60%" y="-80%" width="220%" height="290%"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="plane" d="M-138-10-18-76Q0-85 18-76L138-10Q156 0 138 10L18 76Q0 85-18 76L-138 10Q-156 0-138-10Z"/>
+    <path id="side" d="M-147 0v17q0 5 9 10l120 66q18 9 36 0l120-66q9-5 9-10V0Z"/>
+    <path id="signalPaths" d="M99 141v43q0 7 8 11l121 66M498 110l-59 32q-9 5-9 13v22q0 7-10 13l-63 34M105 316l64-35q9-5 9-12v-8q0-6 9-11l47-26M503 324v-22q0-8-9-13l-116-64"/>
+    <g id="via"><ellipse rx="7" ry="4" fill="white" stroke="#40afa4" stroke-width="1.2"/><ellipse rx="3.6" ry="2" fill="#00857e"/></g>
+    <g id="point"><circle r="3.2" fill="#079a92"/><circle r="7" stroke="#5abbaf" opacity=".46"/></g>
+    <g id="corner"><path d="M-5 0H5M0-5V5" stroke="#45a79f" stroke-width="1.35" stroke-linecap="round"/></g>
+    <g id="unit">
+      <path d="M-47 4 -5-19Q0-22 5-19L47 4Q54 8 47 13L6 36Q0 39-6 36L-47 13Q-54 8-47 4" fill="#08665f" opacity=".22" transform="translate(0 8)" filter="url(#soft)"/>
+      <path d="M-50-1v9q0 3 5 6l38 21q7 4 14 0l38-21q5-3 5-6v-9" stroke="#9ccfc9" fill="#c6e8e3"/>
+      <path d="M-45-7-7-28Q0-32 7-28L45-7Q55-1 45 5L7 26Q0 30-7 26L-45 5Q-55-1-45-7Z" fill="url(#silver)" stroke="#9ccfc9"/>
+      <path d="m-43 4 36 20q7 4 14 0L43 4" stroke="white" stroke-width="2"/>
+    </g>
+    <g id="indicators" fill="#95fff1">
+      <path d="m-122 27 5 2.7v3l-5-2.7Zm9 5 5 2.7v3l-5-2.7Zm9 5 5 2.7v3l-5-2.7Z"/>
+      <path d="m97 41 23-12v3L97 44Z" opacity=".78"/>
+    </g>
+  </defs>
+  <ellipse cx="308" cy="230" rx="288" ry="216" fill="url(#halo)"/>
+  <g mask="url(#mist)"><rect width="600" height="460" fill="url(#mesh)"/></g>
+  <g stroke="#8ac9c2" stroke-width="1.2" stroke-linejoin="round">
+    <path stroke-dasharray="4 5" d="m48 225 236-130q16-9 32 0l234 129M103 343l181 100q16 8 32 0l190-104M300 39v82M153 167v107m294-107v107M300 359v62"/>
+    <path d="M60 252l48-26q9-5 17 0l54 29m245-27 36-20q8-4 17 0l58 32M200 386l47-26m146 26-46-26M56 123l43-23q10-6 19 0l55 30q6 4 12 0l64-35M514 102l39 22"/>
+    <path d="M129 333l73 40M424 370l62-34M196 120l-6-4q-9-5-1-10l46-26M407 128l17-9q9-5 0-10l-47-27" stroke-width="1.6"/>
+    <use xlink:href="#signalPaths" stroke="#4fb4ac" stroke-width="1.8"/>
+    <use xlink:href="#signalPaths" class="signal" stroke="#008980" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <use xlink:href="#via" x="60" y="252"/><use xlink:href="#via" x="535" y="240"/><use xlink:href="#via" x="235" y="80"/><use xlink:href="#via" x="377" y="82"/>
+  <use xlink:href="#point" x="200" y="386"/><use xlink:href="#point" x="393" y="386"/><use xlink:href="#point" x="497" y="219"/>
+  <use xlink:href="#corner" x="136" y="69"/><use xlink:href="#corner" x="40" y="193"/><use xlink:href="#corner" x="550" y="177"/><use xlink:href="#corner" x="237" y="406"/><use xlink:href="#corner" x="452" y="387"/>
+  <g transform="translate(300 278)">
+    <use xlink:href="#plane" fill="#0b6961" opacity=".22" transform="translate(0 29)" filter="url(#blur)"/>
+    <use xlink:href="#side" fill="url(#edge)"/>
+    <use xlink:href="#plane" fill="url(#top)" stroke="#079a8b"/>
+    <use xlink:href="#plane" stroke="#87ede2" stroke-width="1.4" transform="scale(.94)"/>
+    <use xlink:href="#plane" fill="url(#dots)"/>
+    <use xlink:href="#indicators"/>
+    <use xlink:href="#plane" transform="translate(0 -13) scale(.82)" fill="#034944" filter="url(#soft)" opacity=".46"/>
+  </g>
+  <g id="glass"><g transform="translate(300 226)">
+    <use xlink:href="#side" stroke="#5ebeb3" fill="url(#glassSide)" opacity=".93"/>
+    <use xlink:href="#plane" fill="url(#glassTop)" stroke="#55cbbd"/>
+    <use xlink:href="#plane" stroke="white" opacity=".89" stroke-width="2" transform="scale(.98)"/>
+    <use xlink:href="#plane" transform="translate(0 -16) scale(.87)" fill="#008b80" opacity=".46" filter="url(#soft)"/>
+    <use xlink:href="#plane" transform="translate(0 -3) scale(.89)" stroke="#ebffff" stroke-dasharray="5 4"/>
+    <use xlink:href="#indicators" opacity=".85"/>
+  </g></g>
+  <g id="cap"><g transform="translate(300 170)">
+    <use xlink:href="#side" fill="url(#edge)"/>
+    <use xlink:href="#plane" fill="url(#top)" stroke="#008b83"/>
+    <use xlink:href="#plane" fill="url(#dots)" opacity=".5"/>
+    <use xlink:href="#plane" transform="scale(.96)" stroke="#a1fff3" opacity=".88" stroke-width="1.4"/>
+    <use xlink:href="#indicators"/>
+    <g transform="matrix(1 .55 -1 .55 0 0)" stroke="#a5fff0" stroke-width="1.2">
+      <rect x="-48" y="-48" width="96" height="96" rx="11" stroke-dasharray="2 3" opacity=".85"/>
+      <rect x="-39" y="-39" width="78" height="78" rx="10" fill="#007f78" fill-opacity=".26"/>
+      <path id="pins" d="M-25-40v-13l-6-6v-9M-9-40v-28M9-40v-28M25-40v-13l6-6v-9"/>
+      <use xlink:href="#pins" transform="rotate(90)"/><use xlink:href="#pins" transform="rotate(180)"/><use xlink:href="#pins" transform="rotate(270)"/>
+    </g>
+    <path d="M-6-27C-1-10 6-5 28 1 7 6 0 12-6 30-11 12-19 6-40 1-19-4-11-10-6-27ZM27-32C30-24 33-21 43-19 33-16 30-14 27-6 24-14 21-16 11-19 21-21 24-24 27-32Z" fill="#f4fffd"/>
+  </g></g>
+  <g stroke="#07877e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(99 138)"><use xlink:href="#unit" stroke="none"/><path d="m-11-10-11 9 11 8m22-17 11 9-11 8M5-15-5 11"/></g>
+    <g transform="translate(496 111)"><use xlink:href="#unit" stroke="none"/><path d="M-14 1-4-9H3L14 1M-10 6h20"/><circle r="5" cy="-11"/><circle r="5" cx="-15" cy="6"/><circle r="5" cx="15" cy="6"/></g>
+    <g transform="translate(103 315)"><use xlink:href="#unit" stroke="none"/><ellipse cy="-11" rx="15" ry="5.5"/><path d="M-15-11V7c0 8 30 8 30 0v-18M-15-2c0 8 30 8 30 0"/></g>
+    <g transform="translate(503 321)"><use xlink:href="#unit" stroke="none"/><path d="M-12 9a9 9 0 0 1 0-18A12 12 0 0 1 11-7a8 8 0 1 1 1 16Z"/></g>
+  </g>
+</svg>

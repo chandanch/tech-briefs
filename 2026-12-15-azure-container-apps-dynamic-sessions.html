@@ -12,8 +12,25 @@ header{border-top:.36rem solid var(--teal);border-bottom:1px solid var(--line);p
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.55rem}table{border-collapse:collapse;width:100%;min-width:36rem;font-size:.96rem}th,td{text-align:left;vertical-align:top;padding:.7rem .8rem;border-bottom:1px solid var(--line)}th{background:#e9f1ef}tr:last-child td{border-bottom:0}
 pre{background:var(--code);color:#e6f0ef;overflow:auto;border-radius:.6rem;padding:1.1rem 1.25rem;font-size:.86rem;line-height:1.5;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;color:#0b6870}.k{color:#a9d5ff}.s{color:#b9e4ab}.n{color:#e6b5e8}.c{color:#b3c0cb}.f{color:#f4d594}
 ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}@media(max-width:43rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
-</style></head><body><main><article>
-<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+</style>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
+</head><body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+
 
 <header><div class="date">Tech brief · <time datetime="2026-12-15">15 December 2026</time> · Azure / AI architecture</div><h1>Fast, isolated code execution with Azure Container Apps sessions</h1><p class="lede">When an AI agent or a user needs to run a short script, a prewarmed session pool can provide an isolated execution environment without your application starting a new pod for every request.</p></header>
 
@@ -104,4 +121,10 @@ response.raise_for_status()
 <li><a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">Microsoft Learn: Use dynamic sessions</a> — authentication, identifiers, and security.</li>
 <li><a href="https://learn.microsoft.com/en-us/azure/container-apps/session-pool">Microsoft Learn: Configure session pools</a> — capacity, cooldown, egress, and custom images.</li>
 </ol><p>Checked 15 December 2026. The strategy planning scenario and platform recommendations are illustrative. The Python snippet was syntax checked, but requires an Azure pool and authorized identity to run.</p></section>
-</article></main></body></html>
+</article></main>
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
+</body></html>
