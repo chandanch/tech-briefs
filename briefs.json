@@ -3,7 +3,7 @@
     "date": "2026-12-17",
     "title": "Put a token-aware gate in front of your AI models",
     "category": "Azure AI architecture",
-    "summary": "Use Azure API Management to give each application a fair share of shared model capacity.",
+    "summary": "Use Azure API Management to keep one busy app from using up model capacity that other teams need.",
     "takeaway": "Each gateway counts tokens independently. Enforce a shared budget with a central quota service.",
     "href": "2026-12-17-token-aware-ai-gateway.html",
     "minutes": 7

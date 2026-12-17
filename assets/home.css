@@ -28,7 +28,7 @@ h1,h2,h3,p {margin:0}
 .eyeline time {border-left:1px solid #c3d3d1;padding-left:16px;line-height:1.15}
 h1 {font-size:clamp(40px,4.15vw,55px);line-height:1.075;letter-spacing:-.053em;margin:20px 0 16px;text-wrap:balance}
 h1 a,h3 a {text-decoration:none;color:inherit}
-.lead {font-size:clamp(17px,1.4vw,19px);line-height:1.55;color:var(--tb-soft);max-width:54ch}
+.lead {font-size:clamp(17px,1.4vw,19px);line-height:1.55;color:var(--tb-soft);max-width:min(48ch,94%);text-wrap:pretty}
 .insight {display:flex;gap:11px;align-items:flex-start;font-size:15.5px;line-height:1.58;color:#405655;max-width:60ch;margin-top:20px}
 .insight .tb-icon {width:21px;height:21px;color:var(--tb-teal);margin-top:2px}
 .insight strong {color:var(--tb-dark);margin-right:6px}
@@ -80,7 +80,7 @@ h2 {font-size:clamp(26px,2.4vw,32px);line-height:1.23;letter-spacing:-.042em}
 .extra>div {overflow:hidden}
 .extra p {padding:9px 0 4px}
 .extra.open {grid-template-rows:1fr}
-.archive {padding:48px 0 70px;min-height:60vh}
+.archive {padding:48px 0 70px;min-height:calc(100vh - var(--tb-offset) - 95px)}
 .filters {gap:12px}
 .find,.select {border:1px solid #cddbd8;border-radius:9px;background:#fff;min-height:43px;color:var(--tb-soft);font-size:15px}
 .find {gap:9px;padding:0 12px;min-width:270px}
@@ -117,7 +117,7 @@ kbd {padding:0 6px;background:#f7faf9;border-radius:4px;border:1px solid var(--t
   #weekly {--across:2}
   .primary {gap:23px}
   .spotlight {grid-template-columns:58% 42%}
-  .stage img {width:123%}
+  .stage img {width:111%}
   .hero-actions {gap:8px}
   .hero-actions .minutes {padding-left:12px}
 }
@@ -131,7 +131,7 @@ kbd {padding:0 6px;background:#f7faf9;border-radius:4px;border:1px solid var(--t
   .stage img {height:122%;width:auto}
   .hero-actions {gap:16px;margin-top:22px}
   .hero-actions .minutes {padding-left:18px}
-  .lead {font-size:17px}
+  .lead {font-size:17px;max-width:none}
   .insight {margin-top:14px}
   h1 {font-size:clamp(33px,6vw,42px);line-height:1.1;margin:15px 0 12px;text-wrap:pretty}
   .section-head {margin-bottom:18px}
