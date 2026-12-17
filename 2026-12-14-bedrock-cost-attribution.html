@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practical Amazon Bedrock cost attribution with application inference profiles, request metadata, invocation logs, CloudTrail, and an LLM gateway.">
+  <title>Make Bedrock spend traceable to each application | Tech Brief</title>
+  <style>
+    :root{color-scheme:light;--paper:#f8f8f5;--ink:#202b35;--muted:#52616b;--accent:#76511a;--blue:#146476;--line:#d8d7d0;--wash:#f2ecda;--code:#1b2832}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1.035rem/1.66 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{width:min(100% - 2rem,59rem);margin:auto;padding:clamp(1.5rem,6vw,4rem) 0 5rem}
+    header{border-top:.38rem solid var(--accent);border-bottom:1px solid var(--line);padding:1.3rem 0 2rem}
+    h1,h2{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em}h1{font-size:clamp(2.5rem,7vw,4.5rem);max-width:18ch;margin:.5rem 0 1rem}h2{font-size:clamp(1.65rem,4vw,2.2rem);margin:0 0 .7rem}h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+    .date{font-size:.84rem;text-transform:uppercase;letter-spacing:.08em;font-weight:750;color:var(--accent)}
+    .lede{font-size:1.23rem;color:var(--muted);max-width:64ch}section{margin-top:2.8rem}p{margin:.45rem 0 1rem}
+    a{color:var(--blue);text-underline-offset:.17em}a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    .callout{background:var(--wash);border-left:.25rem solid var(--accent);padding:.8rem 1.1rem;border-radius:0 .45rem .45rem 0}.callout p:last-child{margin-bottom:0}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.4rem 0 0}.flow div{background:#fff;border:1px solid #cec4ab;border-radius:.6rem;padding:.85rem;line-height:1.4}.flow b{display:block;color:var(--accent);font-size:.84rem;margin-bottom:.3rem}.flow small{display:block;color:var(--muted);margin-top:.4rem}figcaption{font-size:.9rem;color:var(--muted);margin-top:.7rem}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.55rem}table{border-collapse:collapse;width:100%;min-width:37rem;font-size:.96rem}th,td{text-align:left;vertical-align:top;padding:.7rem .8rem;border-bottom:1px solid var(--line)}th{background:#eeeadd}tr:last-child td{border-bottom:0}
+    pre{background:var(--code);color:#e6edf2;overflow:auto;border-radius:.6rem;padding:1.1rem 1.25rem;font-size:.86rem;line-height:1.52;tab-size:4}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;color:#735221}.k{color:#a9d5ff}.s{color:#b9e4ab}.n{color:#e6b5e8}.c{color:#b3c0cb}.f{color:#f4d594}
+    ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}
+    @media(max-width:43rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
+  </style>
+</head>
+<body><main><article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+<header><div class="date">Tech brief · <time datetime="2026-12-14">14 December 2026</time> · AWS architecture / FinOps</div>
+  <h1>Make Bedrock spend traceable to each application</h1>
+  <p class="lede">When several apps share one LLM gateway and AWS role, the gateway's cost dashboard and the AWS bill can tell different stories. Give every request a clear owner, then reconcile usage against billed dollars.</p>
+</header>
+
+<section><h2>The idea in plain language</h2>
+  <p>An <strong>application inference profile</strong> is a tagged, model-specific wrapper around an Amazon Bedrock model. Your application invokes its ARN in place of the model ID. AWS carries the profile's activated cost allocation tags into Cost Explorer and Cost and Usage Reports (CUR). This works for <code>InvokeModel</code> and <code>Converse</code> calls on <code>bedrock-runtime</code>. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">[1]</a></p>
+  <p><strong>Request metadata</strong> records labels such as application, environment, and gateway project on an individual <code>Converse</code> request. With model invocation logging enabled in that Region, those labels and token counts appear in the invocation log. They do <em>not</em> become Cost Explorer tags. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html">[2]</a></p>
+  <div class="callout"><p><strong>Two levels of truth:</strong> profile tags allocate <em>billed dollars</em> by app at aggregate grain; invocation logs explain <em>individual calls</em>. AWS states that CUR has no per-request identifier, so reconcile logs to CUR by model, usage type, time period, and profile rather than claiming an exact prompt-to-bill join. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html">[3]</a></p></div>
+</section>
+
+<section><h2>Enterprise example</h2>
+  <p>Suppose a company has a proposal writer, an internal search assistant, and a strategy planning agent. They all call Bedrock through one LLM gateway. The gateway tracks each project, but AWS sees the shared caller role. If one integration bypasses the gateway, the gateway total can be far below the AWS bill.</p>
+  <figure aria-label="Bedrock cost attribution architecture"><div class="flow">
+    <div><b>1 · Applications</b>Proposal, search, strategy<small>Known project identity</small></div>
+    <div><b>2 · Gateway</b>Authenticates and routes<small>Maps app + model to profile ARN</small></div>
+    <div><b>3 · Bedrock</b>Tagged application profile<small>Converse + request metadata</small></div>
+    <div><b>4 · Evidence</b>Cost Explorer + invocation logs<small>Billing and request detail</small></div>
+  </div><figcaption>CloudTrail adds caller identity, time, API operation, source IP, and user agent for investigation. The source IP alone does not identify the internal application. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html">[4]</a></figcaption></figure>
+  <p>For a government service, use the same pattern to attribute costs to departments or programs. Keep project IDs stable and low-cardinality; avoid putting citizen names or other personal data in request metadata.</p>
+</section>
+
+<section><h2>Choose the right AWS mechanism</h2>
+  <div class="table-wrap"><table><thead><tr><th>Need</th><th>Mechanism</th><th>What it gives you</th></tr></thead><tbody>
+    <tr><td>Application dollars on the AWS bill</td><td>Application inference profile + activated tags</td><td>Cost Explorer/CUR grouping for <code>bedrock-runtime</code> <code>InvokeModel</code> and <code>Converse</code>. One profile per model and tag set. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">[1]</a></td></tr>
+    <tr><td>Per-call app, feature, or trace detail</td><td><code>requestMetadata</code> + model invocation logs</td><td>Request-level labels and token counts in CloudWatch Logs or S3, when logging is enabled. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html">[2]</a></td></tr>
+    <tr><td>Who invoked Bedrock and from where</td><td>CloudTrail</td><td>IAM/STS identity, operation, time, source IP, and user agent. A shared gateway role remains a shared AWS caller. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html">[4]</a></td></tr>
+    <tr><td>Responses / Chat Completions on <code>bedrock-mantle</code></td><td>Bedrock Projects</td><td>Project cost allocation. Application inference profiles are rejected as targets for these APIs. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">[1]</a></td></tr>
+  </tbody></table></div>
+</section>
+
+<section><h2>Python: create a tagged profile and use it</h2>
+  <p>Choose a supported foundation-model ARN or a system-defined cross-Region inference profile ARN in your Bedrock Region. The example reads that ARN from an environment variable so it does not assume a particular model is available in your account. Profile creation is a one-time control-plane step; invoke through the returned ARN afterward. <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_CreateInferenceProfile.html">[5]</a></p>
+  <pre><code class="language-python"><span class="k">import</span> os
+<span class="k">import</span> boto3
+
+region = os.environ[<span class="s">"AWS_REGION"</span>]
+source_arn = os.environ[<span class="s">"BEDROCK_SOURCE_ARN"</span>]
+control = boto3.client(<span class="s">"bedrock"</span>, region_name=region)
+
+profile = control.create_inference_profile(
+    inferenceProfileName=<span class="s">"strategy-agent-prod"</span>,
+    modelSource={<span class="s">"copyFrom"</span>: source_arn},
+    tags=[
+        {<span class="s">"key"</span>: <span class="s">"app"</span>, <span class="s">"value"</span>: <span class="s">"strategy-agent"</span>},
+        {<span class="s">"key"</span>: <span class="s">"environment"</span>, <span class="s">"value"</span>: <span class="s">"prod"</span>},
+        {<span class="s">"key"</span>: <span class="s">"cost_center"</span>, <span class="s">"value"</span>: <span class="s">"ai-platform"</span>},
+    ],
+)
+profile_arn = profile[<span class="s">"inferenceProfileArn"</span>]
+<span class="f">print</span>(profile_arn)
+</code></pre>
+  <p>Activate <code>app</code>, <code>environment</code>, and <code>cost_center</code> as cost allocation tags in the AWS Billing console. Activation is not retroactive; allow time for new tags and costs to appear. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">[1]</a></p>
+  <pre><code class="language-python"><span class="k">import</span> os
+<span class="k">import</span> boto3
+
+runtime = boto3.client(
+    <span class="s">"bedrock-runtime"</span>, region_name=os.environ[<span class="s">"AWS_REGION"</span>]
+)
+response = runtime.converse(
+    modelId=os.environ[<span class="s">"STRATEGY_AGENT_PROFILE_ARN"</span>],
+    messages=[{
+        <span class="s">"role"</span>: <span class="s">"user"</span>,
+        <span class="s">"content"</span>: [{<span class="s">"text"</span>: <span class="s">"Summarize the Q4 planning risks."</span>}],
+    }],
+    requestMetadata={
+        <span class="s">"app"</span>: <span class="s">"strategy-agent"</span>,
+        <span class="s">"environment"</span>: <span class="s">"prod"</span>,
+        <span class="s">"feature"</span>: <span class="s">"risk-summary"</span>,
+        <span class="s">"gateway_project"</span>: <span class="s">"strategy-prod"</span>,
+    },
+)
+<span class="f">print</span>(response[<span class="s">"usage"</span>])  <span class="c"># Token counts for this response</span>
+</code></pre>
+  <p>In the shared gateway, resolve <code>(app, environment, model)</code> to an approved profile ARN and stamp request metadata before calling Bedrock. Audit any direct model-ID route. Request metadata is optional to Bedrock, so the gateway must enforce its own completeness rule. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html">[2]</a></p>
+</section>
+
+<section><h2>How to investigate a cost mismatch</h2>
+  <ol>
+    <li><strong>Fix the comparison window.</strong> Match AWS account, service, Region, dates, time zone, and the billed-cost basis before comparing totals. Include any model routes outside the gateway.</li>
+    <li><strong>Break down the AWS side.</strong> In Cost Explorer or CUR, group Bedrock cost by activated <code>app</code> tag, usage type, and Region. For automatic caller identity in billed data, use CUR 2.0 with its caller-identity option. Expect untagged spend from calls that did not use a tagged profile or occurred before activation. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html">[3]</a></li>
+    <li><strong>Inspect request evidence.</strong> Use CloudTrail for caller identity, API operation, source IP, user agent, and request time. Enable model invocation logging for request-level model/profile, token counts, and metadata; it is disabled by default and is Region-scoped. Handle prompt and response bodies as sensitive data. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html">[6]</a></li>
+    <li><strong>Reconcile at the right grain.</strong> Aggregate invocation logs by day, model/profile, and usage type; compare their token totals with CUR billed dollars. Published-rate multiplication is an estimate that may miss discounts, commitments, cache rates, batch pricing, or provisioned throughput. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html">[3]</a></li>
+    <li><strong>Close the route gap.</strong> Restrict Bedrock invocation permissions to approved workloads and profiles where feasible, use short-lived role credentials, and alert on direct calls or sudden changes in untagged usage.</li>
+  </ol>
+  <div class="callout"><p><strong>CloudTrail counting detail:</strong> streaming calls can produce an additional stream-completion event. Filter to <code>eventType = AwsApiCall</code> when counting invocations, or you may double-count. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html">[4]</a></p></div>
+</section>
+
+<section><h2>What to adopt first</h2>
+  <p>Start with one production application and one model. Route it through a tagged profile, activate the tags, turn on invocation logging with controlled retention, and compare a full day of gateway requests to AWS usage. Then add the remaining apps and a daily untagged-spend check. This gives finance an AWS-backed allocation and engineers a request trail for incidents.</p>
+  <p>Profile count grows with model and tag combinations. For many models or per-user detail, assess IAM principal attribution and Bedrock Projects according to endpoint, while keeping the same gateway-level project identity and logging discipline. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">[1]</a> <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html">[3]</a></p>
+</section>
+
+<section class="sources"><h2>Primary sources</h2><ol>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html">AWS: Application inference profiles</a> — API scope, profile tags, billing granularity.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html">AWS: Per-request metadata tagging</a> — request field, logs, limits, and caveats.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html">AWS: Bedrock cost-management FAQ</a> — CUR and gateway reconciliation.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html">AWS: Bedrock API calls in CloudTrail</a> — identity and event types.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_CreateInferenceProfile.html">AWS: CreateInferenceProfile API</a> — request schema.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html">AWS: Model invocation logging</a> — log fields and configuration.</li>
+</ol><p>Checked 14 December 2026. The application names and rollout sequence are illustrative recommendations. The code is a template and needs your account's approved model source, IAM permissions, and logging configuration.</p></section>
+</article></main></body></html>

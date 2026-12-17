@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Graph RAG connects suppliers, awards, and source notices in a government procurement assistant.">
+  <title>Graph RAG for government procurement | Tech Brief</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbf9f4;
+      --ink: #172b28;
+      --muted: #49615c;
+      --line: #ccd8ce;
+      --teal: #075b4f;
+      --wash: #e7f0e7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1.04rem/1.65 var(--sans); }
+    main { width: min(100% - 2rem, 52rem); margin-inline: auto; padding-block: clamp(2rem, 8vw, 5rem); }
+    header { border-top: .3rem solid var(--teal); padding-block: 1.05rem 2rem; border-bottom: 1px solid var(--line); }
+    .date { color: var(--teal); font-size: .84rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    h1, h2 { font-family: var(--serif); line-height: 1.12; }
+    h1 { font-size: clamp(2.5rem, 8vw, 4.75rem); letter-spacing: -.045em; margin: .65rem 0 1.05rem; max-width: 15ch; }
+    h2 { font-size: clamp(1.62rem, 4.5vw, 2.35rem); letter-spacing: -.02em; margin: 0 0 .8rem; }
+    h3 { font-size: 1rem; margin: 1.6rem 0 .5rem; }
+    p { margin: 0 0 1rem; }
+    .lede { font-size: clamp(1.13rem, 3vw, 1.33rem); color: var(--muted); margin: 0; max-width: 54ch; }
+    section { margin-top: 2.65rem; }
+    a { color: var(--teal); text-underline-offset: .19em; }
+    a:focus-visible, pre:focus-visible { outline: .16rem solid var(--teal); outline-offset: .2rem; }
+    blockquote { margin: 1.3rem 0; padding: .9rem 1.05rem; border-left: .23rem solid var(--teal); background: var(--wash); }
+    blockquote p:last-child { margin-bottom: 0; }
+    figure { margin: 1.4rem 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: .75rem; background: #f2f5ed; }
+    .path { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .55rem; }
+    .node { background: #fff; border: 1px solid #9db9a9; border-radius: .48rem; padding: .65rem .5rem; text-align: center; line-height: 1.35; }
+    .node span { display: block; color: var(--muted); font-size: .78rem; }
+    .edge { color: var(--teal); text-align: center; font-size: .72rem; font-weight: 700; line-height: 1.25; }
+    .edge span { display: block; font-size: 1.2rem; }
+    .arrow-down { display: none !important; }
+    figcaption { margin-top: .9rem; font-size: .91rem; color: var(--muted); }
+    ol, ul { padding-inline-start: 1.4rem; }
+    li + li { margin-top: .55rem; }
+    pre { max-width: 100%; overflow: auto; padding: 1rem; border-radius: .58rem; margin: .7rem 0 1rem; background: #182d2a; color: #f0f8ef; font-size: .86rem; line-height: 1.55; }
+    code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    :not(pre) > code { font-size: .92em; }
+    .sources { border-top: 1px solid var(--line); padding-top: 1.55rem; }
+    .sources h2 { font-size: 1.4rem; }
+    @media (max-width: 37rem) {
+      .path { grid-template-columns: 1fr; }
+      .arrow-right { display: none !important; }
+      .arrow-down { display: block !important; }
+    }
+    @media print {
+      main { width: 100%; padding: 0; }
+      figure, blockquote { break-inside: avoid; }
+      pre { white-space: pre-wrap; background: #f2f5ed; color: #172b28; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+    <header>
+      <p class="date">Tech brief · <time datetime="2026-12-11">11 December 2026</time></p>
+      <h1>Graph RAG for government procurement</h1>
+      <p class="lede">A procurement assistant can follow the links from a supplier to its awards and the original notices, then explain what it found.</p>
+    </header>
+
+    <section aria-labelledby="idea">
+      <h2 id="idea">What Graph RAG does</h2>
+      <p>Retrieval-augmented generation, or RAG, gives a language model evidence before it writes an answer. A common setup retrieves passages whose wording or meaning matches the question. Graph RAG also follows named relationships between records, so a search can find an award notice even when it refers to the supplier only by ID.</p>
+      <blockquote>
+        <p><strong>Ask:</strong> “Which agencies awarded Northwind Safety contracts in 2026, and where can I verify each award?”</p>
+      </blockquote>
+      <figure>
+        <div class="path" role="img" aria-label="Starting at Northwind Safety, follow the won relationship to Award A-104, then the awarded-by relationship to City Transit. Award A-104 links to notice N-104.">
+          <div class="node"><span>Supplier</span><strong>Northwind Safety</strong></div>
+          <div class="edge" aria-hidden="true">WON<span class="arrow-right">→</span><span class="arrow-down">↓</span></div>
+          <div class="node"><span>Award</span><strong>A-104</strong><span>Source notice N-104</span></div>
+          <div class="edge" aria-hidden="true">AWARDED BY<span class="arrow-right">→</span><span class="arrow-down">↓</span></div>
+          <div class="node"><span>Agency</span><strong>City Transit</strong></div>
+        </div>
+        <figcaption>One path through the sample graph. All names and record IDs in this brief are fictional.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="flow">
+      <h2 id="flow">How an answer gets built</h2>
+      <ol>
+        <li><strong>Identify the supplier.</strong> Look up the name or an approved alias in the supplier register. Ask the analyst to choose when several records match.</li>
+        <li><strong>Follow the graph.</strong> Start at the confirmed supplier ID. Find its awards in the requested period, then follow each award to the agency and the source notice.</li>
+        <li><strong>Show the evidence.</strong> Display the results and original notice links. A language model can turn those same rows into a short explanation. If the records are missing or incomplete, show that gap alongside the results.</li>
+      </ol>
+      <p>For a question about one award clause, start with document search. For a recurring question about who awarded what to whom, the same graph relationships can support many searches. A regular database join is also worth testing when all the records already live in one system.</p>
+    </section>
+
+    <section aria-labelledby="example">
+      <h2 id="example">Try the retrieval in Neo4j</h2>
+      <p>Load the fixture into an empty Neo4j test database using the Cypher editor. It creates one award in 2026 and one older award to show how the date filter works.</p>
+      <h3>Load the sample records</h3>
+      <pre tabindex="0" aria-label="Cypher sample records"><code>CREATE
+  (s:Supplier {id: 'SUP-019', name: 'Northwind Safety'}),
+  (a:Award {id: 'A-104', awardedOn: date('2026-03-12')}),
+  (old:Award {id: 'A-088', awardedOn: date('2025-09-14')}),
+  (g:Agency {id: 'AG-007', name: 'City Transit'}),
+  (n:Notice {id: 'N-104'}),
+  (oldNotice:Notice {id: 'N-088'}),
+  (s)-[:WON]-&gt;(a),
+  (s)-[:WON]-&gt;(old),
+  (a)-[:AWARDED_BY]-&gt;(g),
+  (old)-[:AWARDED_BY]-&gt;(g),
+  (a)-[:DOCUMENTED_IN]-&gt;(n),
+  (old)-[:DOCUMENTED_IN]-&gt;(oldNotice);</code></pre>
+      <h3>Fetch the evidence with Python</h3>
+      <p>Install the driver with <code>python -m pip install neo4j</code>, then set <code>NEO4J_URI</code>, <code>NEO4J_USER</code>, <code>NEO4J_PASSWORD</code>, and <code>NEO4J_DATABASE</code> for the test database. The example starts with a known supplier ID. It prints the evidence without requiring a model or API key. <a href="https://neo4j.com/docs/python-manual/current/query-simple/">Neo4j Python driver guide</a></p>
+      <pre tabindex="0" aria-label="Python evidence retrieval"><code>import os
+
+from neo4j import GraphDatabase
+
+QUERY = """
+MATCH (s:Supplier {id: $supplier_id})-[:WON]-&gt;(a:Award)
+MATCH (a)-[:AWARDED_BY]-&gt;(g:Agency)
+WHERE a.awardedOn &gt;= date($start) AND a.awardedOn &lt; date($end)
+OPTIONAL MATCH (a)-[:DOCUMENTED_IN]-&gt;(n:Notice)
+RETURN a.id AS award, g.name AS agency,
+       toString(a.awardedOn) AS award_date,
+       collect(DISTINCT n.id) AS notice_ids
+ORDER BY award_date, award, agency
+LIMIT 20
+"""
+
+with GraphDatabase.driver(
+    os.environ["NEO4J_URI"],
+    auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]),
+) as driver:
+    rows, _, _ = driver.execute_query(
+        QUERY,
+        supplier_id="SUP-019",
+        start="2026-01-01",
+        end="2027-01-01",
+        database_=os.environ["NEO4J_DATABASE"],
+        routing_="r",
+    )
+
+for row in rows:
+    print(row.data())</code></pre>
+      <p>Expected result for the fixture: one row for award <strong>A-104</strong>, issued by <strong>City Transit</strong> on <strong>12 March 2026</strong>, with notice ID <strong>N-104</strong>. An award can still appear when its notice is missing. Its list of notice IDs will be empty. In the live system, make that gap visible and add pagination when presenting more than 20 results.</p>
+    </section>
+
+    <section aria-labelledby="pilot">
+      <h2 id="pilot">Pilot it with one agency</h2>
+      <ol>
+        <li><strong>Import one year of public award data.</strong> Start with a single publisher and use its source identifiers. If it publishes Open Contracting Data Standard (OCDS) data, use the contracting process ID (OCID) to link stages and retain the release ID and official notice URL for traceability. Use an authoritative registration ID where available for suppliers, and keep ambiguous names separate. <a href="https://standard.open-contracting.org/latest/en/primer/how/">OCDS primer</a></li>
+        <li><strong>Give analysts a source-linked results screen.</strong> Use a fixed, parameterized query with a database account that has read-only permissions. Show the award date, agency, and notice link in each row. If restricted records join the system later, enforce access before any row or document reaches the model.</li>
+        <li><strong>Test with real analyst questions.</strong> Build a small set with known answers, including name collisions, missing notices, and revised awards. Compare against existing search using award coverage, citation accuracy, and analyst time to verify each answer.</li>
+      </ol>
+      <p>An enterprise procurement team can use the same design to trace a supplier’s awards or purchase orders across business units. Use the vendor master as the identity source and link each result back to the purchasing system.</p>
+    </section>
+
+    <section class="sources" aria-labelledby="research">
+      <h2 id="research">Research background</h2>
+      <p>Microsoft Research’s GraphRAG paper explores a related use of graphs. It builds a graph from documents and summarizes clusters of connected entities to answer broad questions about a collection. The procurement example above uses fixed paths through known records to answer a narrower question. <a href="https://www.microsoft.com/en-us/research/publication/from-local-to-global-a-graph-rag-approach-to-query-focused-summarization/">Microsoft Research paper</a></p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

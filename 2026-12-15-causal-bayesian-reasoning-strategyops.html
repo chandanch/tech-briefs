@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn causal inference and Bayesian updating through an interactive StrategyOps case. Compare risk groups, design a pilot and decide whether faster escalation improves delivery.">
+<title>Causal and Bayesian reasoning for StrategyOps | Tech Briefs</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e35;--teal:#006c62;--sea:#178075;--sub:#4a6268;--line:#cddcd9;--wash:#e6f2ee;--paper:#f8faf8;--violet:#595982;--warm:#8e4e19;--gold:#ecaf5e;--serif:Georgia,'Times New Roman',serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:var(--teal);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #cc8021;outline-offset:4px}
+.skip{position:absolute;left:10px;top:-90px;padding:8px;background:#fff;z-index:4}.skip:focus{top:10px}
+.wrap{width:min(1120px,92%);margin:auto}
+.mast,.between,.mark,.legend,.switch,.presets,.end{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast,.between,.end{justify-content:space-between}
+.mast{padding:19px 0;border-bottom:1px solid var(--line);font-size:.86rem;color:var(--sub)}
+.mark{font-size:1rem;font-weight:750;color:var(--ink);letter-spacing:-.02em}
+.mark svg{width:32px}.mast time,.num,output,.gap,td:not(:first-child){font-variant-numeric:tabular-nums}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:5%;align-items:center;padding:clamp(38px,5vw,72px) 0 52px}
+.eyebrow,.sectionNo,.kicker,nav b{font-size:.75rem;line-height:1.4;font-weight:760;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+h1,h2,h3,h4,p,ul,ol,dl,figure,blockquote{margin:0}
+h1,h2,.headline,.large{font:normal 1em/1.08 var(--serif);letter-spacing:-.035em}
+h1{font-size:clamp(2.8rem,5.55vw,4.8rem);margin:18px 0 22px}
+h1 em{font-weight:normal;color:var(--teal)}
+.lead{font:1.22rem/1.5 system-ui;color:var(--sub);max-width:52ch}
+.hero .meta{margin-top:22px;font-size:.86rem;color:var(--sub)}
+.puzzle{background:#10363d;color:white;padding:clamp(22px,3vw,38px);border-radius:6px}
+.puzzle .kicker{color:#9edfd3;margin-bottom:15px}
+.headline{font-size:clamp(1.48rem,2.45vw,2rem);max-width:25ch;line-height:1.2}
+.puzzle figcaption{font-size:.88rem;line-height:1.5;color:#c4dadc;border-top:1px solid #406066;padding-top:17px;margin-top:22px}
+.rowbar{margin-top:17px;line-height:1.5;font-size:.92rem}
+.track{height:11px;background:#e0eae8;border-radius:2px;overflow:hidden;margin-top:6px}
+.puzzle .track{background:#32555b}.fill{display:block;height:100%;background:var(--sea);transition:width .2s}
+.puzzle .fill{background:#76ddc5}.puzzle .amber{background:#f2bb72}.violet{background:var(--violet)}
+.layout{display:grid;grid-template-columns:205px minmax(0,780px);justify-content:center;gap:7%;border-top:1px solid var(--line);padding-bottom:50px}
+nav{align-self:start;position:sticky;top:0;padding-top:46px;font-size:.89rem}
+nav b{display:block;margin-bottom:14px}
+nav a{display:flex;gap:12px;text-decoration:none;line-height:1.45;padding:9px 0;color:var(--sub)}
+nav a span{font-family:var(--mono);font-size:.8rem;padding-top:1px}
+nav a.active,nav a:hover{color:var(--teal);font-weight:720}
+nav .return{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+main{min-width:0}section{padding:46px 0 50px}section+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(2.05rem,4vw,2.96rem);margin:10px 0 20px;line-height:1.13;max-width:30ch;text-wrap:balance}
+h3{font-size:1.22rem;line-height:1.35;letter-spacing:-.02em;margin:30px 0 11px}
+p+p,p+ul,p+ol,ul+p,ol+p{margin-top:15px}
+strong{font-weight:720}li+li{margin-top:9px}
+ol,ul{padding-left:1.3em}li::marker{color:var(--teal);font-weight:730}sup a{font-size:.77rem;font-weight:750;text-decoration:none;padding:0 .12em}
+.duo,.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:23px 0}
+.duo>div{border-top:3px solid var(--sea);padding-top:15px}
+.duo>div+div{border-color:var(--violet)}.duo h3{margin:0 0 8px}
+.duo p,.small,figcaption,.sub{font-size:.94rem;line-height:1.58}
+.note,blockquote{background:var(--wash);border-left:4px solid var(--teal);padding:18px 22px;margin:22px 0}
+.note:last-child,blockquote:last-child{margin-bottom:0}
+.warn{background:#fff2df;border-color:#ba742b}.sub,figcaption,.hint{color:var(--sub)}
+.formula{font:1.15rem/1.6 var(--serif);background:#edf1f6;color:#303957;padding:14px 20px;margin:16px 0;overflow-wrap:anywhere}
+table{border-spacing:0;border-collapse:collapse;text-align:left;width:100%;font-size:.93rem;line-height:1.5;margin:20px 0}
+th,td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#e6eeec;font-size:.84rem;color:#345458}
+tbody th{font-weight:670;text-align:left}
+tbody th:first-child{width:23%}
+tfoot{font-weight:740;background:white}
+.compact td,.compact th{text-align:right;vertical-align:middle}
+.compact :is(th,td):first-child{text-align:left}
+.plus{color:var(--teal)}.minus{color:var(--warm)}.num{white-space:nowrap}
+.lab,details,.diagram{background:#fff;border:1px solid #c2d5d1;border-radius:6px;margin:23px 0}
+.lab,.diagram{padding:clamp(15px,3vw,27px)}
+.lab .kicker,.diagram .kicker{margin-bottom:6px}
+.lab h3,.diagram h3{margin:0 0 16px}
+.lab label{line-height:1.5;font-size:.94rem;font-weight:620}
+.hint,.lab figcaption,.diagram figcaption{font-size:.86rem;line-height:1.55}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}
+input[type=range]{width:100%;cursor:pointer;margin:8px 0 0;display:block;height:24px}
+button,select{background:#fff;border:1px solid #b6cbc8;border-radius:5px;padding:9px 14px;font-size:.86rem;line-height:1.35;cursor:pointer;font-weight:620}
+button:hover{border-color:var(--teal);color:var(--teal)}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+select{max-width:100%}output{color:var(--teal);font-weight:740}
+.switch,.presets{gap:7px}.switch{margin:13px 0 8px}
+.graph{width:100%;height:auto;display:block;max-width:590px;margin:6px auto 12px}
+svg text{font-family:system-ui,sans-serif}
+#riskLink{transition:opacity .2s}
+.lab .readout{padding:16px 0 0;margin-top:20px;border-top:1px solid var(--line)}
+.gap,.large{font:normal 2rem/1.12 var(--serif);letter-spacing:-.025em;color:var(--teal)}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:18px 0}
+.rates>div{padding:5px 15px 6px 0}
+.rates>div+div{padding:5px 0 6px 20px;border-left:1px solid var(--line)}
+.rates b,.metric b{display:block;font-size:.81rem;font-weight:660;color:var(--sub);margin-bottom:6px;line-height:1.43}
+.rates code{display:block;margin-top:7px;color:var(--sub);font-size:.8rem}
+.rates .large,.metric .large{display:block;margin:4px 0}
+.ladder{list-style:none;padding:0;margin:20px 0}
+.ladder li{display:grid;grid-template-columns:145px 1fr;gap:17px;padding:14px 0;border-top:1px solid var(--line);margin:0}
+.ladder b{color:var(--teal)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;margin:18px 0}
+.control{min-width:0}.control select{width:100%;margin-top:6px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 18px}
+.metric{padding:15px;background:#f7faf9;min-width:0}
+.metric .large{font-size:clamp(1.55rem,3.2vw,2.15rem)}
+#plot{width:100%;display:block;height:auto;margin-top:20px}
+.legend{gap:8px 18px;font-size:.8rem;line-height:1.45;color:var(--sub);margin:8px 0}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;background:var(--sea);border-radius:2px}
+.legend .gray{background:#d5dcea}.legend .dash{height:0;width:15px;border-top:2px dashed var(--warm);background:none}
+.decision{background:var(--wash);border-radius:4px;padding:15px 17px;font-size:.95rem;line-height:1.6;margin:15px 0}
+.decision strong{display:block}
+details{margin:12px 0;padding:0 18px;font-size:.96rem}
+summary{padding:14px 0;font-weight:680;cursor:pointer;line-height:1.5;color:var(--teal)}
+details[open]{padding-bottom:18px}
+summary::marker{color:var(--sea)}
+code{font: .9em/1.55 var(--mono);overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;tab-size:4;font-size:.89rem;line-height:1.58;padding:18px 21px}
+pre code{overflow-wrap:normal}
+.code{color:#edf7f8;background:#112f36;margin:16px 0;border-radius:6px;overflow:hidden}
+.code .between{padding:10px 18px;border-bottom:1px solid #3c535a;font: .8rem/1.2 var(--mono);color:#c6e4df}
+.code button{background:#25454b;color:white;border:1px solid #597479;font:inherit;padding:7px 11px}
+.k{color:#9cd5ff}.c{color:#acc3c6}.s{color:#b4edc0}.f{color:#ffda8c}.n{color:#ecaee8}
+.flowsteps{padding-left:0;list-style:none;counter-reset:phase;margin:20px 0}
+.flowsteps li{counter-increment:phase;position:relative;padding:0 0 22px 49px;margin:0}
+.flowsteps li:before{position:absolute;content:counter(phase);top:0;left:0;width:32px;text-align:center;line-height:32px;border-radius:50%;background:var(--teal);color:white;font-size:.9rem;font-weight:700}
+.flowsteps li:not(:last-child):after{content:"";position:absolute;top:37px;bottom:5px;width:1px;background:#9bbcb5;left:16px}
+.flowsteps li:last-child{padding-bottom:0}.flowsteps strong{display:block}
+.sources{font-size:.93rem}.sources li{padding-left:4px}
+.end{border-top:1px solid var(--line);padding:22px 0 32px;font-size:.85rem;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:960px){.layout{display:block;max-width:780px;margin:auto}nav{position:static;display:flex;flex-wrap:wrap;padding:14px 0;gap:4px 19px;border-bottom:1px solid var(--line);font-size:.82rem}nav a{padding:5px 0;gap:6px}nav b,nav .return{display:none}.hero{gap:4%}.lead{font-size:1.1rem}}
+@media(max-width:770px){.hero{grid-template-columns:1fr;gap:24px;padding:32px 0 28px}.puzzle{padding:22px}.headline{max-width:none}.wrap{width:min(91%,680px)}.mast{font-size:.8rem;padding:15px 0}h1{font-size:clamp(2.76rem,9vw,4.1rem)}section{padding:34px 0 39px}.hero .meta{margin-top:15px}}
+@media(max-width:580px){body{font-size:16px;line-height:1.63}.duo,.two,.controls,.ladder li{grid-template-columns:1fr}.duo{gap:16px}.ladder li{gap:4px}.mast{gap:8px}.mark{font-size:.94rem;gap:7px}.mark svg{width:27px}.eyebrow,.kicker,.sectionNo{font-size:.7rem}th,td{padding:9px 5px;font-size:.83rem;overflow-wrap:anywhere}.compact :is(th,td){font-size:.79rem}.compact .num{white-space:normal}.compact td span{display:block}thead th{font-size:.78rem}table:not(.compact) thead{display:none}table:not(.compact) tr{display:block;padding:13px 0;border-bottom:1px solid var(--line)}table:not(.compact) :is(td,th){display:block;border:0;width:auto!important;padding:2px 0;font-size:.94rem}table:not(.compact) th{color:var(--teal)}.metric{padding:11px 10px}.metric b{min-height:2.86em}.rates code{font-size:.71rem}.rates>div+div{padding-left:12px}.note,blockquote{padding:15px 16px}.presets button,.switch button{font-size:.8rem;padding:8px 10px}.graph{width:calc(100% + 12px);margin-left:-6px}.gap{font-size:1.75rem}.hint{font-size:.83rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{@page{margin:16mm}body{background:white;font-size:10.5pt}.wrap{width:100%}.layout,.hero{display:block}.hero{padding:20px 0}.puzzle{margin-top:18px}.puzzle,.code,.metric,.decision,.note,.track,.fill,svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:32pt}h2{font-size:23pt}h2,h3,summary,.sectionNo{break-after:avoid}section{padding:20px 0}nav,.screen,button,input,.skip,.end{display:none!important}.diagram,.puzzle,.metrics,tr,blockquote,.note,pre,details,.code,.flowsteps li,.lab figure{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}.lab{padding:12px}a{color:inherit}details{padding-bottom:12px}.sources a:after{content:" (" attr(href) ")";font-size:.76em;overflow-wrap:anywhere}}
+
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#start">Skip to the tutorial</a>
+<div class="wrap">
+<header class="mast">
+  <a class="mark" href="./index.html#all" aria-label="Back to all tech briefs"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M5 23 16 6 29 23H5" fill="none" stroke="#006c62" stroke-width="2.3"/><circle cx="5" cy="23" r="4.5" fill="#006c62"/><circle cx="16" cy="6" r="4.5" fill="#006c62"/><circle cx="29" cy="23" r="4.5" fill="#d19240"/></svg>Tech Briefs</a>
+  <time datetime="2026-12-15">15 December 2026</time>
+</header>
+<div class="hero">
+  <div>
+    <div class="eyebrow">Decision science &nbsp; / &nbsp; StrategyOps</div>
+    <h1>Causal &amp; Bayesian<br><em>reasoning</em></h1>
+    <p class="lead">Does a faster escalation policy help teams deliver on time? Learn how to estimate what an initiative changes and how sure you can be.</p>
+    <p class="meta">18 min read &nbsp; · &nbsp; 3 interactive exercises &nbsp; · &nbsp; Python example</p>
+  </div>
+  <figure class="puzzle">
+    <div class="kicker">The portfolio review &nbsp; / &nbsp; Fictional data</div>
+    <p class="headline">“Escalated milestones finish late more often. Should we drop the policy?”</p>
+    <div class="rowbar"><div class="between"><span>On time with escalation</span><b>70%</b></div><div class="track"><i class="fill" style="width:70%"></i></div></div>
+    <div class="rowbar"><div class="between"><span>On time with usual handling</span><b>78%</b></div><div class="track"><i class="fill amber" style="width:78%"></i></div></div>
+    <figcaption>100 milestones in each group. Before deciding, ask which ones sponsors were asked to rescue.</figcaption>
+  </figure>
+</div>
+<div class="layout">
+<nav aria-label="Contents">
+  <b>In this brief</b>
+  <a href="#start"><span>01</span> Two questions</a>
+  <a href="#cause"><span>02</span> The causal map</a>
+  <a href="#mix"><span>03</span> A fair comparison</a>
+  <a href="#bayes"><span>04</span> Updating beliefs</a>
+  <a href="#pilot"><span>05</span> The pilot</a>
+  <a href="#lab"><span>06</span> Decision lab</a>
+  <a href="#product"><span>07</span> StrategyOps design</a>
+  <a href="#python"><span>08</span> Python walkthrough</a>
+  <a href="#review"><span>09</span> Check your thinking</a>
+  <a href="#sources"><span>10</span> Further reading</a>
+  <a class="return" href="#top">↑ Back to top</a>
+</nav>
+<main>
+<noscript><div class="note">You can read the worked examples below. Open this file in a browser with JavaScript enabled to explore the controls.</div></noscript>
+<section id="start">
+  <div class="sectionNo">01 &nbsp; / &nbsp; First principles</div>
+  <h2>Two questions behind one decision</h2>
+  <p>Imagine you run a public agency’s digital transformation portfolio. When a team gets blocked, its director can route the issue to a sponsor for review within 48 hours. That takes senior people’s time. Should every eligible team get this service?</p>
+  <div class="duo">
+    <div><h3>Causal reasoning</h3><p><strong>What would change if we acted?</strong> Compare the on-time rate if every eligible team were assigned fast review with the rate if those same teams received usual handling. The difference is the effect we want to learn.</p></div>
+    <div><h3>Bayesian reasoning</h3><p><strong>How should evidence change our beliefs?</strong> Start with a range of plausible effects. Update it using observed results. Ask how much probability remains on a gain large enough to justify the effort.</p></div>
+  </div>
+  <p>When people talk about <strong>causal intelligence</strong> and <strong>Bayesian intelligence</strong> in a product, the underlying methods are causal inference and Bayesian inference. You can combine them. A credible study design gives a comparison a causal meaning. Bayesian inference expresses the uncertainty in that comparison. A biased comparison can still yield a very confident answer.<sup><a href="#ref1">[1]</a> <a href="#ref3">[3]</a></sup></p>
+  <h3>Start with the decision the team owns</h3>
+  <table aria-label="StrategyOps objects in the example">
+    <thead><tr><th>StrategyOps object</th><th>What we record for this decision</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Objective</th><td>Make delivery of public digital services more predictable.</td></tr>
+      <tr><th scope="row">KPI and target</th><td>At least <strong>80%</strong> of eligible blocked milestones accepted by the original due date next quarter. Count every eligible milestone due that quarter, including unfinished ones.</td></tr>
+      <tr><th scope="row">Initiative</th><td>Assign a sponsor to review a blocker within 48 hours. Usual handling leaves the blocker with the delivery team’s existing process.</td></tr>
+      <tr><th scope="row">Hypothesis</th><td>Giving sponsors a deadline may speed up decisions, help teams clear blockers sooner and improve on-time delivery.</td></tr>
+      <tr><th scope="row">Decision</th><td>The portfolio director can expand the rule, run a longer pilot or stop it. Track sponsor hours and reopened work alongside delivery.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Keep two numbers separate.</strong> The target is an absolute rate of 80%. A useful improvement might be 5 percentage points (pp). Moving from 68% to 73% delivers that gain while still missing the target.</div>
+</section>
+
+<section id="cause">
+  <div class="sectionNo">02 &nbsp; / &nbsp; Causal inference</div>
+  <h2>Seeing a choice and making a choice</h2>
+  <p>Suppose directors escalate the hardest milestones first. A record of escalation then tells you something about how difficult the work already was. Setting a policy for everyone changes who gets reviewed.</p>
+  <ol class="ladder">
+    <li><b>Association</b><span>Among teams that got fast review, what fraction finished on time? History says <strong>70%</strong>. This describes a selected group.</span></li>
+    <li><b>Intervention</b><span>What fraction would finish on time if we assigned fast review to <em>all</em> eligible teams? We need a fair comparison to estimate this.</span></li>
+    <li><b>Counterfactual</b><span>The identity rollout missed its date. Would that specific rollout have finished on time with fast review? Even a good trial cannot reveal both histories for one rollout.<sup><a href="#ref1">[1]</a></sup></span></li>
+  </ol>
+  <p>Let <strong>A</strong> be assignment to fast review and <strong>Y</strong> be on-time acceptance. A value of 1 means yes. <code>P(Y=1 | A=1)</code> reads “probability of on-time delivery among those assigned review.” The expression <code>P(Y=1 | do(A=1))</code> asks what happens if we set the assignment ourselves.</p>
+  <figure class="diagram">
+    <div class="kicker">Exercise 1 &nbsp; / &nbsp; Change the assignment rule</div>
+    <div class="switch screen" role="group" aria-label="How review is assigned">
+      <button id="see" type="button" aria-pressed="true">Observe decisions</button>
+      <button id="do" type="button" aria-pressed="false">Assign review to all</button>
+    </div>
+    <svg class="graph" viewBox="0 0 510 270" role="img" aria-labelledby="dagTitle dagDesc">
+      <title id="dagTitle">A causal map of sponsor review and delivery</title>
+      <desc id="dagDesc">Risk before assignment influences both assignment and delivery. Review may improve delivery by clearing a blocker sooner.</desc>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#516b70" d="M0 0 10 5 0 10z"/></marker><marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#08786b" d="M0 0 10 5 0 10z"/></marker></defs>
+      <g stroke="#516b70" stroke-width="2.6" fill="none" marker-end="url(#arrow)">
+        <path id="riskLink" d="M181 60 Q75 85 75 155"/><path d="M329 60 Q435 85 435 155"/>
+      </g>
+      <g stroke="#08786b" stroke-width="2.6" fill="none" marker-end="url(#green)">
+        <path d="M146 198H178"/><path d="M327 198H359"/>
+      </g>
+      <g text-anchor="middle" fill="#142e35" font-size="19">
+        <rect x="155" y="10" width="200" height="58" rx="9" fill="#fff2df" stroke="#dbb483"/>
+        <text x="255" y="46" font-weight="650">Baseline risk</text>
+        <rect x="4" y="160" width="142" height="76" rx="9" fill="#e2f4ec" stroke="#389b8b"/>
+        <text x="75" y="192" font-weight="650" id="actionText">Review</text><text x="75" y="215" id="actionSub">assigned?</text>
+        <rect x="184" y="160" width="143" height="76" rx="9" fill="#edf2f3" stroke="#a9bec1"/>
+        <text x="255.5" y="192" font-weight="650">Blocker</text><text x="255.5" y="215">clears early?</text>
+        <rect x="364" y="160" width="142" height="76" rx="9" fill="#e9e9f5" stroke="#9798bb"/>
+        <text x="435" y="192" font-weight="650">Accepted</text><text x="435" y="215">on time?</text>
+        <g font-size="14" fill="#496468"><text x="75" y="258">Action</text><text x="255" y="258">Mechanism</text><text x="435" y="258">Outcome</text></g>
+      </g>
+    </svg>
+    <figcaption id="dagCaption" aria-live="polite">Directors use baseline risk to decide who gets help. Risk also affects delivery, so the two groups start out different.</figcaption>
+  </figure>
+  <p>This is a <strong>directed acyclic graph</strong> (DAG). Each arrow represents an assumed direct influence. Following arrows never brings you back to the same node. The diagram proposes a mechanism you could test. It cannot establish the mechanism on its own.<sup><a href="#ref2">[2]</a></sup></p>
+  <h3>What should you account for?</h3>
+  <ul>
+    <li><strong>Confounder.</strong> Baseline risk can influence both assignment and delivery. It creates a second route connecting them, called a backdoor path. Compare teams with the same starting risk to close that route.</li>
+    <li><strong>Mediator.</strong> Early blocker clearance is one way the initiative might work. Holding clearance fixed would remove that part of the total effect you want to measure.</li>
+    <li><strong>Collider.</strong> Imagine the review board logs a case if it was escalated <em>or</em> delivered late. Both events feed the log. Within that log, every unreviewed case was late by construction. Filtering to logged cases creates a misleading comparison.<sup><a href="#ref4">[4]</a></sup></li>
+  </ul>
+  <details><summary>Is a Bayesian network already a causal graph?</summary>
+    <p>A Bayesian network represents a joint probability distribution using a graph and local conditional probabilities. Observing a late milestone can update the probability that it was high risk. The observation does not tell us that lateness caused the earlier risk.</p>
+    <p>In a <strong>causal Bayesian network</strong>, we also defend the direction of influence and assume that the other mechanisms stay stable under the intervention. Setting review to “yes” replaces its usual assignment rule. Baseline risk still influences delivery. A knowledge graph link such as “initiative supports objective” records intent and needs separate evidence before it can support an effect estimate.<sup><a href="#ref1">[1]</a></sup></p>
+  </details>
+</section>
+
+<section id="mix">
+  <div class="sectionNo">03 &nbsp; / &nbsp; Historical evidence</div>
+  <h2>How an eight-point loss becomes a ten-point gain</h2>
+  <p>Look inside the two groups from the opening question. Each cell shows how many milestones finished on time out of all those assigned to that group. Risk was recorded <strong>before</strong> anyone chose an escalation path.</p>
+  <table class="compact" aria-label="On-time outcomes in the historical example by risk and assignment">
+    <thead><tr><th>Starting risk</th><th>Fast review</th><th>Usual handling</th><th>Gap</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">High</th><td>52/80 <span>(65%)</span></td><td>10/20 <span>(50%)</span></td><td class="plus num">+15 pp</td></tr>
+      <tr><th scope="row">Routine</th><td>18/20 <span>(90%)</span></td><td>68/80 <span>(85%)</span></td><td class="plus num">+5 pp</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Combined</th><td>70/100 <span>(70%)</span></td><td>78/100 <span>(78%)</span></td><td class="minus num">−8 pp</td></tr></tfoot>
+  </table>
+  <p>Fast review looks better in <em>each</em> risk group. Yet 80% of reviewed cases were high risk, compared with just 20% under usual handling. The different mix reverses the result when we pool cases. This is <strong>Simpson’s paradox</strong>.</p>
+  <p>Try <strong>standardization</strong>. Give both policies the same portfolio mix. Across all 200 milestones, half were high risk. At that mix, fast review gives ½ × 65% + ½ × 90% = <strong>77.5%</strong>. Usual handling gives ½ × 50% + ½ × 85% = <strong>67.5%</strong>.<sup><a href="#ref3">[3]</a></sup></p>
+  <div class="lab" id="mixLab">
+    <div class="kicker">Exercise 2 &nbsp; / &nbsp; Standardize the portfolio</div>
+    <h3>What if next quarter has harder milestones?</h3>
+    <div class="between"><label for="mixRange">Share of high-risk milestones</label><output id="mixPct" for="mixRange">50%</output></div>
+    <input id="mixRange" type="range" min="0" max="100" step="5" value="50">
+    <div class="between hint"><span>All routine</span><span>All high risk</span></div>
+    <div class="rowbar"><div class="between"><b>Fast review</b><output id="mixA">77.5%</output></div><div class="track"><i class="fill" id="mixBarA" style="width:77.5%"></i></div></div>
+    <div class="rowbar"><div class="between"><b>Usual handling</b><output id="mixB">67.5%</output></div><div class="track"><i class="fill violet" id="mixBarB" style="width:67.5%"></i></div></div>
+    <div class="readout between"><div aria-live="polite"><span class="gap" id="mixGap">+10 pp</span> <span class="sub">adjusted gap</span></div><button id="mixReset" type="button">Reset to 50%</button></div>
+    <p class="hint" id="mixExplain">Per 100 comparable milestones, that is about 10 more on time if the assumptions below hold.</p>
+  </div>
+  <p>At 80% high risk, the estimated gain rises to 13 points, even as the expected on-time rate under review falls to 70%. A policy can help more in a difficult quarter while the headline KPI gets worse.</p>
+  <h3>When can we call the gap causal?</h3>
+  <p>Our <strong>average treatment effect</strong> is the average difference in delivery under the two assignments for the same target population. To interpret the adjusted gap as an estimate of that effect, check these assumptions.</p>
+  <ul>
+    <li><strong>Exchangeability.</strong> Within each risk group, teams must be comparable on what would have happened under either policy. If stronger teams secure reviews more easily, risk alone may be insufficient.</li>
+    <li><strong>Overlap.</strong> Each relevant risk group needs a real chance of either assignment. If all high-risk teams were reviewed, their usual-handling rate would be missing.</li>
+    <li><strong>Consistency and spillovers.</strong> Define the same review service everywhere. If a sponsor’s work on one team delays another, account for shared capacity in the design.</li>
+    <li><strong>Transfer to next quarter.</strong> The slider assumes the within-risk rates carry over. New sponsor workloads or a different mix within a risk group could change them.</li>
+  </ul>
+  <div class="note warn"><strong>What the data support so far.</strong> The reversal is a reason to investigate. Some cells contain just 20 milestones, and the slider uses point estimates. It leaves both sampling uncertainty and unrecorded differences unresolved. A prospective pilot can improve the comparison.</div>
+</section>
+
+<section id="bayes">
+  <div class="sectionNo">04 &nbsp; / &nbsp; Bayesian inference</div>
+  <h2>What should a warning change?</h2>
+  <p>Before estimating a policy effect, try a simpler question. A milestone just turned amber. How likely is it to finish late? Consider a separate, hypothetical set of 100 milestones under one stable process.</p>
+  <ol>
+    <li><strong>Prior.</strong> Before seeing the warning, 30 of 100 finish late. Start with a 30% chance of delay.</li>
+    <li><strong>Likelihood.</strong> An amber flag appears on 80% of late milestones and 20% of on-time ones. That gives 24 flagged late cases and 14 flagged on-time cases.</li>
+    <li><strong>Posterior.</strong> Among the 38 flagged cases, 24 are late. The updated chance of delay is <strong>24 ÷ 38 ≈ 63%</strong>.</li>
+  </ol>
+  <figure class="diagram">
+    <div class="kicker">Bayes’ rule &nbsp; / &nbsp; Count the flagged cases</div>
+    <div class="two">
+      <div><b>30 finish late</b><div class="sub">24 carry a flag</div><svg aria-hidden="true" style="display:block;width:100%;max-width:266px;margin-top:8px" viewBox="0 0 220 66"><circle cx="11" cy="11" r="6.8" fill="#ba6218"/><circle cx="33" cy="11" r="6.8" fill="#ba6218"/><circle cx="55" cy="11" r="6.8" fill="#ba6218"/><circle cx="77" cy="11" r="6.8" fill="#ba6218"/><circle cx="99" cy="11" r="6.8" fill="#ba6218"/><circle cx="121" cy="11" r="6.8" fill="#ba6218"/><circle cx="143" cy="11" r="6.8" fill="#ba6218"/><circle cx="165" cy="11" r="6.8" fill="#ba6218"/><circle cx="187" cy="11" r="6.8" fill="#ba6218"/><circle cx="209" cy="11" r="6.8" fill="#ba6218"/><circle cx="11" cy="33" r="6.8" fill="#ba6218"/><circle cx="33" cy="33" r="6.8" fill="#ba6218"/><circle cx="55" cy="33" r="6.8" fill="#ba6218"/><circle cx="77" cy="33" r="6.8" fill="#ba6218"/><circle cx="99" cy="33" r="6.8" fill="#ba6218"/><circle cx="121" cy="33" r="6.8" fill="#ba6218"/><circle cx="143" cy="33" r="6.8" fill="#ba6218"/><circle cx="165" cy="33" r="6.8" fill="#ba6218"/><circle cx="187" cy="33" r="6.8" fill="#ba6218"/><circle cx="209" cy="33" r="6.8" fill="#ba6218"/><circle cx="11" cy="55" r="6.8" fill="#ba6218"/><circle cx="33" cy="55" r="6.8" fill="#ba6218"/><circle cx="55" cy="55" r="6.8" fill="#ba6218"/><circle cx="77" cy="55" r="6.8" fill="#ba6218"/><circle cx="99" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/></svg></div>
+      <div><b>70 finish on time</b><div class="sub">14 carry a flag</div><svg aria-hidden="true" style="display:block;width:100%;max-width:266px;margin-top:8px" viewBox="0 0 220 154"><circle cx="11" cy="11" r="6.8" fill="#ba6218"/><circle cx="33" cy="11" r="6.8" fill="#ba6218"/><circle cx="55" cy="11" r="6.8" fill="#ba6218"/><circle cx="77" cy="11" r="6.8" fill="#ba6218"/><circle cx="99" cy="11" r="6.8" fill="#ba6218"/><circle cx="121" cy="11" r="6.8" fill="#ba6218"/><circle cx="143" cy="11" r="6.8" fill="#ba6218"/><circle cx="165" cy="11" r="6.8" fill="#ba6218"/><circle cx="187" cy="11" r="6.8" fill="#ba6218"/><circle cx="209" cy="11" r="6.8" fill="#ba6218"/><circle cx="11" cy="33" r="6.8" fill="#ba6218"/><circle cx="33" cy="33" r="6.8" fill="#ba6218"/><circle cx="55" cy="33" r="6.8" fill="#ba6218"/><circle cx="77" cy="33" r="6.8" fill="#ba6218"/><circle cx="99" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="33" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="11" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="33" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="55" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="77" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="99" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="55" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="11" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="33" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="55" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="77" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="99" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="77" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="11" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="33" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="55" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="77" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="99" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="99" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="11" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="33" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="55" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="77" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="99" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="121" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="11" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="33" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="55" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="77" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="99" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="121" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="143" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="165" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="187" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/><circle cx="209" cy="143" r="6.8" fill="#fff" stroke="#8caca8" stroke-width="1.6"/></svg></div>
+    </div>
+    <figcaption>Each dot is a milestone. Filled dots are amber flags. Of the 38 filled dots, 24 belong to the late group. The 80% detection rate and the 63% risk after a flag answer different questions.</figcaption>
+  </figure>
+  <p>Bayes’ rule formalizes that count. The denominator includes every way a flag can occur, including false alarms.<sup><a href="#ref5">[5]</a></sup></p>
+  <div class="formula">P(late | flag) = P(flag | late) × P(late) ÷ P(flag)<br>= (0.80 × 0.30) ÷ [(0.80 × 0.30) + (0.20 × 0.70)] ≈ 0.632</div>
+  <p>A warning helps you prioritize a conversation. Turning off the warning would change the dashboard, but this calculation says nothing about whether it improves delivery.</p>
+  <h3>From one event to an unknown rate</h3>
+  <p>For the pilot we care about an unknown quantity, the long-run delivery rate <em>p</em> under a policy. Instead of choosing a single rate, put probability across possible values from 0 to 1. A <strong>Beta distribution</strong> is a convenient way to do that.</p>
+  <div class="formula">Prior &nbsp; Beta(a, b)<br>After y on-time cases out of n &nbsp; → &nbsp; Beta(a + y, b + n − y)</div>
+  <p>Think of <em>a</em> and <em>b</em> as starting weights for on-time and late outcomes. A <strong>binomial likelihood</strong> describes how plausible the observed count is at each possible rate, assuming independent outcomes with a common rate within that group. Multiplying prior and likelihood, then normalizing, gives the posterior above.<sup><a href="#ref6">[6]</a></sup></p>
+  <div class="note"><strong>Try it by hand.</strong> Start with Beta(1, 1), which spreads probability evenly over rates. Eight on time and two late give Beta(9, 3). The posterior mean is 9 ÷ (9 + 3) = <strong>75%</strong>. Another five on time and zero late give Beta(14, 3), or <strong>82.4%</strong>. Only count new outcomes once, and check that the process stayed comparable.</div>
+</section>
+
+<section id="pilot">
+  <div class="sectionNo">05 &nbsp; / &nbsp; Bayesian causal analysis</div>
+  <h2>Design the comparison before fitting the model</h2>
+  <p>The agency now runs a <strong>new randomized pilot</strong>. The earlier historical counts and warning example are separate teaching examples. We will use neither as extra pilot data.</p>
+  <ol class="flowsteps">
+    <li><strong>Freeze eligibility and the clock.</strong>At 14 days before the original due date, enroll the first eligible blocked milestone from each of 200 independent teams. Record risk, owner and due date at that point. Exclude mandatory escalations before randomization.</li>
+    <li><strong>Randomly assign the policy.</strong>Allocate 100 teams to a sponsor review within 48 hours and 100 to usual handling. Reserve capacity so the review queue does not slow the other teams. Randomization breaks the systematic link between baseline risk and assignment in expectation.</li>
+    <li><strong>Measure the same outcome for everyone.</strong>At each original deadline, check acceptance. Keep delayed and unfinished work in the denominator. Reconcile missing records. Count teams in the group assigned even when review was missed. This estimates the effect of <em>assigning</em> the policy, called intention to treat.</li>
+    <li><strong>Specify the decision rule in advance.</strong>For illustration, consider expansion if there is at least a 90% posterior probability of gaining 5 pp or more. Also require acceptable sponsor workload and rework. The director should choose these limits based on costs and capacity before seeing results.</li>
+  </ol>
+  <h3>Update the two delivery rates separately</h3>
+  <table class="compact" aria-label="Randomized pilot group results and Bayesian update">
+    <thead><tr><th>Group</th><th>On time</th><th>Posterior</th><th>Mean rate</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fast review</th><td>78/100</td><td>Beta(79, 23)</td><td>77.5%</td></tr>
+      <tr><th scope="row">Usual</th><td>68/100</td><td>Beta(69, 33)</td><td>67.6%</td></tr>
+    </tbody>
+  </table>
+  <p>Give each group an independent Beta(1, 1) prior. For fast review, add 78 on time to the first weight and 22 late to the second. Do the same for usual handling. The observed rate difference is 10 pp. The posterior mean difference, calculated before rounding, is <strong>100 × (79/102 − 69/102) ≈ 9.8 pp</strong>.</p>
+  <h3>How the two methods fit together</h3>
+  <p>The random assignment supports a causal interpretation for this pilot, assuming consistent delivery definitions, good follow-up and no interference. Bayesian updating gives a distribution of plausible values for each rate. Draw one value from each distribution and subtract the usual rate from the review rate. Repeat many times to build a distribution of the effect, called <strong>Δ</strong>.</p>
+  <div class="formula">Δ = p<sub>review</sub> − p<sub>usual</sub> &nbsp; &nbsp; · &nbsp; &nbsp; Example draw &nbsp; 0.76 − 0.69 = 0.07 = +7 pp</div>
+  <p>The middle 95% of that distribution is an <strong>equal-tailed credible interval</strong>. It contains 95% of the probability for the average effect, conditional on these data, priors and model. It does not describe the range of individual team outcomes.<sup><a href="#ref7">[7]</a></sup></p>
+</section>
+
+<section id="lab">
+  <div class="sectionNo">06 &nbsp; / &nbsp; Decision lab</div>
+  <h2>Is the gain worth acting on?</h2>
+  <p>Use the pilot below to separate three questions. Is any gain likely? Is a useful gain likely? Would the new process reach the agency’s 80% target?</p>
+  <div class="lab" id="pilotLab">
+    <div class="kicker">Exercise 3 &nbsp; / &nbsp; Explore the pilot</div>
+    <h3>How much evidence would you need?</h3>
+    <div class="presets screen" role="group" aria-label="Load a pilot scenario">
+      <button type="button" id="resetPilot">Original pilot</button>
+      <button type="button" id="largePilot">5× as many teams</button>
+      <button type="button" id="tiePilot">Equal results</button>
+    </div>
+    <div class="controls">
+      <div class="control"><label for="sample">Teams per group</label><select id="sample"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></div>
+      <div class="control"><label for="prior">Prior for each group</label><select id="prior"><option value="1,1">Uniform · Beta(1, 1)</option><option value="14,6">Centred at 70% · Beta(14, 6)</option><option value="70,30">Stronger · Beta(70, 30)</option></select></div>
+      <div class="control"><div class="between"><label for="reviewRate">Fast review</label><output id="rLabel" for="reviewRate">78%</output></div><input type="range" id="reviewRate" min="40" max="98" step="2" value="78"></div>
+      <div class="control"><div class="between"><label for="usualRate">Usual handling</label><output id="uLabel" for="usualRate">68%</output></div><input type="range" id="usualRate" min="40" max="98" step="2" value="68"></div>
+    </div>
+    <div class="between"><label for="threshold">Minimum useful gain</label><output id="thLabel" for="threshold">5 pp</output></div>
+    <input type="range" id="threshold" min="1" max="20" step="1" value="5">
+    <div class="rates">
+      <div><b>Fast review · on time</b><span class="large" id="rCounts">78 / 100</span><code id="rPost">Beta(79, 23)</code></div>
+      <div><b>Usual · on time</b><span class="large" id="uCounts">68 / 100</span><code id="uPost">Beta(69, 33)</code></div>
+    </div>
+    <figure>
+      <b>Posterior distribution of the average effect</b>
+      <svg id="plot" viewBox="0 0 620 220" role="img" aria-label="Probability distribution of the average improvement in percentage points"><defs><clipPath id="useful"><rect x="262" y="0" width="358" height="181"/></clipPath></defs><g fill="#d5dcea"><path id="mass" d="M 22 181 L 35.44 180.99 L 36.40 180.99 L 37.36 180.99 L 38.32 180.99 L 39.28 180.99 L 40.24 180.99 L 41.20 180.99 L 42.16 180.99 L 43.12 180.99 L 44.08 180.99 L 45.04 180.99 L 46.00 180.99 L 46.96 180.99 L 47.92 180.99 L 48.88 180.99 L 49.84 180.99 L 50.80 180.98 L 51.76 180.98 L 52.72 180.98 L 53.68 180.98 L 54.64 180.98 L 55.60 180.98 L 56.56 180.98 L 57.52 180.98 L 58.48 180.97 L 59.44 180.97 L 60.40 180.97 L 61.36 180.97 L 62.32 180.97 L 63.28 180.96 L 64.24 180.96 L 65.20 180.96 L 66.16 180.96 L 67.12 180.95 L 68.08 180.95 L 69.04 180.95 L 70.00 180.94 L 70.96 180.94 L 71.92 180.93 L 72.88 180.93 L 73.84 180.93 L 74.80 180.92 L 75.76 180.92 L 76.72 180.91 L 77.68 180.91 L 78.64 180.90 L 79.60 180.89 L 80.56 180.89 L 81.52 180.88 L 82.48 180.87 L 83.44 180.86 L 84.40 180.86 L 85.36 180.85 L 86.32 180.84 L 87.28 180.83 L 88.24 180.82 L 89.20 180.81 L 90.16 180.79 L 91.12 180.78 L 92.08 180.77 L 93.04 180.76 L 94.00 180.74 L 94.96 180.73 L 95.92 180.71 L 96.88 180.69 L 97.84 180.68 L 98.80 180.66 L 99.76 180.64 L 100.72 180.62 L 101.68 180.59 L 102.64 180.57 L 103.60 180.55 L 104.56 180.52 L 105.52 180.50 L 106.48 180.47 L 107.44 180.44 L 108.40 180.41 L 109.36 180.38 L 110.32 180.34 L 111.28 180.31 L 112.24 180.27 L 113.20 180.23 L 114.16 180.19 L 115.12 180.15 L 116.08 180.10 L 117.04 180.05 L 118.00 180.01 L 118.96 179.95 L 119.92 179.90 L 120.88 179.84 L 121.84 179.78 L 122.80 179.72 L 123.76 179.66 L 124.72 179.59 L 125.68 179.52 L 126.64 179.45 L 127.60 179.37 L 128.56 179.29 L 129.52 179.21 L 130.48 179.12 L 131.44 179.03 L 132.40 178.93 L 133.36 178.83 L 134.32 178.73 L 135.28 178.62 L 136.24 178.51 L 137.20 178.39 L 138.16 178.27 L 139.12 178.14 L 140.08 178.01 L 141.04 177.88 L 142.00 177.73 L 142.96 177.59 L 143.92 177.43 L 144.88 177.27 L 145.84 177.11 L 146.80 176.93 L 147.76 176.76 L 148.72 176.57 L 149.68 176.38 L 150.64 176.18 L 151.60 175.97 L 152.56 175.76 L 153.52 175.53 L 154.48 175.30 L 155.44 175.06 L 156.40 174.82 L 157.36 174.56 L 158.32 174.30 L 159.28 174.02 L 160.24 173.74 L 161.20 173.45 L 162.16 173.14 L 163.12 172.83 L 164.08 172.51 L 165.04 172.17 L 166.00 171.83 L 166.96 171.47 L 167.92 171.11 L 168.88 170.73 L 169.84 170.34 L 170.80 169.93 L 171.76 169.52 L 172.72 169.09 L 173.68 168.65 L 174.64 168.20 L 175.60 167.73 L 176.56 167.25 L 177.52 166.76 L 178.48 166.25 L 179.44 165.73 L 180.40 165.20 L 181.36 164.64 L 182.32 164.08 L 183.28 163.50 L 184.24 162.90 L 185.20 162.29 L 186.16 161.66 L 187.12 161.02 L 188.08 160.36 L 189.04 159.68 L 190.00 158.99 L 190.96 158.28 L 191.92 157.55 L 192.88 156.81 L 193.84 156.05 L 194.80 155.27 L 195.76 154.48 L 196.72 153.66 L 197.68 152.83 L 198.64 151.98 L 199.60 151.12 L 200.56 150.23 L 201.52 149.33 L 202.48 148.41 L 203.44 147.47 L 204.40 146.51 L 205.36 145.53 L 206.32 144.54 L 207.28 143.52 L 208.24 142.49 L 209.20 141.44 L 210.16 140.37 L 211.12 139.29 L 212.08 138.18 L 213.04 137.06 L 214.00 135.92 L 214.96 134.76 L 215.92 133.59 L 216.88 132.39 L 217.84 131.18 L 218.80 129.96 L 219.76 128.71 L 220.72 127.45 L 221.68 126.17 L 222.64 124.88 L 223.60 123.57 L 224.56 122.24 L 225.52 120.90 L 226.48 119.55 L 227.44 118.18 L 228.40 116.80 L 229.36 115.40 L 230.32 113.99 L 231.28 112.56 L 232.24 111.13 L 233.20 109.68 L 234.16 108.22 L 235.12 106.75 L 236.08 105.28 L 237.04 103.79 L 238.00 102.29 L 238.96 100.78 L 239.92 99.27 L 240.88 97.75 L 241.84 96.22 L 242.80 94.68 L 243.76 93.15 L 244.72 91.60 L 245.68 90.06 L 246.64 88.51 L 247.60 86.95 L 248.56 85.40 L 249.52 83.85 L 250.48 82.29 L 251.44 80.74 L 252.40 79.19 L 253.36 77.64 L 254.32 76.10 L 255.28 74.56 L 256.24 73.02 L 257.20 71.50 L 258.16 69.98 L 259.12 68.46 L 260.08 66.96 L 261.04 65.46 L 262.00 63.98 L 262.96 62.51 L 263.92 61.05 L 264.88 59.60 L 265.84 58.17 L 266.80 56.76 L 267.76 55.36 L 268.72 53.97 L 269.68 52.61 L 270.64 51.26 L 271.60 49.94 L 272.56 48.63 L 273.52 47.35 L 274.48 46.09 L 275.44 44.85 L 276.40 43.64 L 277.36 42.45 L 278.32 41.29 L 279.28 40.16 L 280.24 39.05 L 281.20 37.97 L 282.16 36.92 L 283.12 35.91 L 284.08 34.92 L 285.04 33.96 L 286.00 33.04 L 286.96 32.15 L 287.92 31.29 L 288.88 30.47 L 289.84 29.68 L 290.80 28.93 L 291.76 28.21 L 292.72 27.54 L 293.68 26.89 L 294.64 26.29 L 295.60 25.72 L 296.56 25.20 L 297.52 24.71 L 298.48 24.26 L 299.44 23.85 L 300.40 23.48 L 301.36 23.15 L 302.32 22.87 L 303.28 22.62 L 304.24 22.41 L 305.20 22.25 L 306.16 22.13 L 307.12 22.04 L 308.08 22.00 L 309.04 22.01 L 310.00 22.05 L 310.96 22.13 L 311.92 22.26 L 312.88 22.43 L 313.84 22.64 L 314.80 22.89 L 315.76 23.18 L 316.72 23.51 L 317.68 23.89 L 318.64 24.30 L 319.60 24.75 L 320.56 25.25 L 321.52 25.78 L 322.48 26.35 L 323.44 26.96 L 324.40 27.61 L 325.36 28.29 L 326.32 29.01 L 327.28 29.77 L 328.24 30.56 L 329.20 31.39 L 330.16 32.26 L 331.12 33.15 L 332.08 34.09 L 333.04 35.05 L 334.00 36.04 L 334.96 37.07 L 335.92 38.13 L 336.88 39.21 L 337.84 40.33 L 338.80 41.47 L 339.76 42.64 L 340.72 43.84 L 341.68 45.06 L 342.64 46.31 L 343.60 47.58 L 344.56 48.87 L 345.52 50.18 L 346.48 51.52 L 347.44 52.88 L 348.40 54.25 L 349.36 55.65 L 350.32 57.06 L 351.28 58.49 L 352.24 59.93 L 353.20 61.39 L 354.16 62.86 L 355.12 64.34 L 356.08 65.84 L 357.04 67.35 L 358.00 68.86 L 358.96 70.39 L 359.92 71.92 L 360.88 73.47 L 361.84 75.01 L 362.80 76.57 L 363.76 78.12 L 364.72 79.68 L 365.68 81.25 L 366.64 82.81 L 367.60 84.38 L 368.56 85.95 L 369.52 87.51 L 370.48 89.08 L 371.44 90.64 L 372.40 92.20 L 373.36 93.76 L 374.32 95.31 L 375.28 96.85 L 376.24 98.39 L 377.20 99.93 L 378.16 101.45 L 379.12 102.97 L 380.08 104.48 L 381.04 105.98 L 382.00 107.47 L 382.96 108.95 L 383.92 110.42 L 384.88 111.88 L 385.84 113.32 L 386.80 114.75 L 387.76 116.17 L 388.72 117.58 L 389.68 118.97 L 390.64 120.35 L 391.60 121.71 L 392.56 123.06 L 393.52 124.39 L 394.48 125.71 L 395.44 127.01 L 396.40 128.29 L 397.36 129.56 L 398.32 130.81 L 399.28 132.04 L 400.24 133.26 L 401.20 134.45 L 402.16 135.63 L 403.12 136.79 L 404.08 137.94 L 405.04 139.06 L 406.00 140.17 L 406.96 141.26 L 407.92 142.33 L 408.88 143.38 L 409.84 144.41 L 410.80 145.42 L 411.76 146.41 L 412.72 147.39 L 413.68 148.35 L 414.64 149.28 L 415.60 150.20 L 416.56 151.10 L 417.52 151.99 L 418.48 152.85 L 419.44 153.70 L 420.40 154.52 L 421.36 155.33 L 422.32 156.12 L 423.28 156.90 L 424.24 157.65 L 425.20 158.39 L 426.16 159.11 L 427.12 159.81 L 428.08 160.50 L 429.04 161.17 L 430.00 161.82 L 430.96 162.46 L 431.92 163.08 L 432.88 163.68 L 433.84 164.27 L 434.80 164.84 L 435.76 165.40 L 436.72 165.94 L 437.68 166.47 L 438.64 166.98 L 439.60 167.48 L 440.56 167.96 L 441.52 168.43 L 442.48 168.89 L 443.44 169.33 L 444.40 169.76 L 445.36 170.18 L 446.32 170.58 L 447.28 170.97 L 448.24 171.35 L 449.20 171.72 L 450.16 172.08 L 451.12 172.42 L 452.08 172.76 L 453.04 173.08 L 454.00 173.39 L 454.96 173.69 L 455.92 173.99 L 456.88 174.27 L 457.84 174.54 L 458.80 174.80 L 459.76 175.06 L 460.72 175.30 L 461.68 175.54 L 462.64 175.77 L 463.60 175.99 L 464.56 176.20 L 465.52 176.40 L 466.48 176.60 L 467.44 176.79 L 468.40 176.97 L 469.36 177.15 L 470.32 177.32 L 471.28 177.48 L 472.24 177.64 L 473.20 177.79 L 474.16 177.93 L 475.12 178.07 L 476.08 178.21 L 477.04 178.33 L 478.00 178.46 L 478.96 178.57 L 479.92 178.69 L 480.88 178.80 L 481.84 178.90 L 482.80 179.00 L 483.76 179.09 L 484.72 179.19 L 485.68 179.27 L 486.64 179.36 L 487.60 179.44 L 488.56 179.51 L 489.52 179.59 L 490.48 179.66 L 491.44 179.72 L 492.40 179.79 L 493.36 179.85 L 494.32 179.91 L 495.28 179.96 L 496.24 180.02 L 497.20 180.07 L 498.16 180.11 L 499.12 180.16 L 500.08 180.20 L 501.04 180.25 L 502.00 180.29 L 502.96 180.32 L 503.92 180.36 L 504.88 180.39 L 505.84 180.43 L 506.80 180.46 L 507.76 180.49 L 508.72 180.51 L 509.68 180.54 L 510.64 180.57 L 511.60 180.59 L 512.56 180.61 L 513.52 180.64 L 514.48 180.66 L 515.44 180.68 L 516.40 180.69 L 517.36 180.71 L 518.32 180.73 L 519.28 180.74 L 520.24 180.76 L 521.20 180.77 L 522.16 180.79 L 523.12 180.80 L 524.08 180.81 L 525.04 180.82 L 526.00 180.83 L 526.96 180.84 L 527.92 180.85 L 528.88 180.86 L 529.84 180.87 L 530.80 180.88 L 531.76 180.88 L 532.72 180.89 L 533.68 180.90 L 534.64 180.90 L 535.60 180.91 L 536.56 180.92 L 537.52 180.92 L 538.48 180.93 L 539.44 180.93 L 540.40 180.94 L 541.36 180.94 L 542.32 180.94 L 543.28 180.95 L 544.24 180.95 L 545.20 180.95 L 546.16 180.96 L 547.12 180.96 L 548.08 180.96 L 549.04 180.96 L 550.00 180.97 L 550.96 180.97 L 551.92 180.97 L 552.88 180.97 L 553.84 180.98 L 554.80 180.98 L 555.76 180.98 L 556.72 180.98 L 557.68 180.98 L 558.64 180.98 L 559.60 180.98 L 560.56 180.98 L 561.52 180.99 L 562.48 180.99 L 563.44 180.99 L 564.40 180.99 L 565.36 180.99 L 566.32 180.99 L 567.28 180.99 L 568.24 180.99 L 569.20 180.99 L 570.16 180.99 L 571.12 180.99 L 572.08 180.99 L 573.04 180.99 L 574.00 180.99 L 574.96 181.00 L 598 181 Z"/></g><use href="#mass" clip-path="url(#useful)" fill="#178075"/><path d="M22 181H598 M214 14V181" stroke="#5c7176" stroke-width="1.3" fill="none"/><path d="M262 18V181" stroke="#8e4e19" stroke-width="2.2" stroke-dasharray="5 4"/><g font-size="14" text-anchor="middle" fill="#39535a"><text x="22" y="200">−20</text><text x="118" y="200">−10</text><text x="214" y="200">0</text><text x="310" y="200">+10</text><text x="406" y="200">+20</text><text x="502" y="200">+30</text><text x="598" y="200">+40</text><text font-size="13" fill="#8e4e19" x="262" y="13" font-weight="650">+5 pp</text><text x="310" y="219" font-size="12">Change in on-time delivery (pp)</text></g>
+</svg>
+      <div class="legend"><span><i class="gray"></i>Below the minimum</span><span><i></i>Meets the minimum</span><span><i class="dash"></i>Minimum gain</span></div>
+      <figcaption>Horizontal units are percentage points. Values left of zero imply harm. Taller parts of the curve indicate more plausible effects. The green area is the probability of a useful gain.</figcaption>
+    </figure>
+    <div class="metrics">
+      <div class="metric"><b>Mean effect</b><span id="meanEffect" class="large">+9.8 pp</span></div>
+      <div class="metric"><b>95% credible interval (pp)</b><span id="interval" class="large">−2.4 to +21.9</span></div>
+      <div class="metric"><b>Chance of any gain</b><span id="probAny" class="large">94.3%</span></div>
+      <div class="metric"><b id="probTitle">Chance of at least 5 pp</b><span id="probGood" class="large">78.2%</span></div>
+    </div>
+    <div class="decision" aria-live="polite" aria-atomic="true"><strong id="decisionTitle">Keep testing before expanding.</strong><span id="decisionBody">The chance of gaining at least 5 pp is 78.2%, below the 90% decision threshold.</span></div>
+    <p class="small"><b>The underlying fast-review rate has a <output id="probTarget">27.8%</output> chance of reaching 80%.</b> This is about the underlying rate. Next quarter’s observed percentage will also depend on the number and mix of teams.</p>
+    <p class="hint">This calculator uses a numerical grid for each Beta posterior and combines all pairs of rates. It holds the study design fixed. The 90% rule is illustrative. The sliders let you explore scenarios. The interpretation below always refers to the original pilot.</p>
+  </div>
+  <h3>Read the original results like a portfolio director</h3>
+  <blockquote>“Fast review probably helps. Our best estimate is roughly ten extra on-time milestones per hundred similar cases. The chance of at least five extra is 78%, below our 90% requirement. I’d continue the pilot, check sponsor workload and investigate the remaining gap to 80%.”</blockquote>
+  <p>The interval crosses zero because about 5.7% of the posterior allows no gain or a loss. That is compatible with a 94.3% chance of improvement. The chance that the underlying review rate reaches 80% is only 27.8%.</p>
+  <details><summary>Try three changes and explain what moves</summary>
+    <ol>
+      <li><strong>Select 5× as many teams.</strong> The observed gap stays at 10 pp. More independent evidence narrows the interval. You can meet the expansion criterion even while the target remains in doubt.</li>
+      <li><strong>Select equal results.</strong> With identical priors and counts, each group has a 50% chance of having the higher underlying rate. A substantial gain is less likely.</li>
+      <li><strong>Reset and choose the stronger prior.</strong> Both rates get pulled toward 70%. The same prior in both groups favours smaller differences. Only use that much prior weight when independent, relevant history justifies it. Report sensitivity to the choice.</li>
+    </ol>
+  </details>
+  <details><summary>Where might the five-point minimum come from?</summary>
+    <p>Suppose 100 reviews use 50 sponsor hours. If avoiding one delay saves 10 hours of rework, five additional on-time deliveries recover 50 hours. That makes 5 pp a rough break-even point if the hours are equally valuable. Replace these hypothetical figures with real opportunity costs, service benefits and potential harms. A probability cutoff alone cannot capture those trade-offs.</p>
+  </details>
+</section>
+
+<section id="product">
+  <div class="sectionNo">07 &nbsp; / &nbsp; StrategyOps implementation</div>
+  <h2>What to build into a strategy review</h2>
+  <p>Start with one decision in a StrategyDotZero-style portfolio review. When a KPI slips, let the owner examine the evidence behind a proposed action and record what they chose. The following is a proposed design using fictional data.</p>
+  <h3>Give the review three distinct views</h3>
+  <table aria-label="Possible views for a StrategyOps product">
+    <thead><tr><th>View</th><th>Question and evidence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Diagnose</th><td>“Why did delivery fall?” Break down the KPI by starting risk and team. Show how much the portfolio mix changed. Label possible drivers as hypotheses until tested.</td></tr>
+      <tr><th scope="row">Evaluate</th><td>“Would faster escalation help?” Show the comparison design, population, original deadlines, estimated effect, interval, assumptions and which changes could invalidate them.</td></tr>
+      <tr><th scope="row">Decide</th><td>“Should we expand?” Show the probability of a useful gain beside the target probability, sponsor hours, rework, owner and next review date. Preserve the evidence used when the decision was made.</td></tr>
+    </tbody>
+  </table>
+  <h3>Capture evidence at the right time</h3>
+  <p>In the strategy graph, link the objective to its KPI, the initiative to a <strong>hypothesis</strong>, the hypothesis to a study and the study to a decision. Keep a dated estimate with each study. Future evidence can revise an estimate without rewriting the reasons for a past decision.</p>
+  <ol class="flowsteps">
+    <li><strong>At enrollment · StrategyOps application</strong>Record the portfolio, team, milestone, original due date, eligibility time, initial risk and assignment. Save the policy version and assignment method. Snapshot these fields before outcomes are available.</li>
+    <li><strong>At follow-up · Event history</strong>Store actual review, blocker resolution and acceptance timestamps separately. Capture sponsor hours, reopens and missing outcomes. Keep the original deadline even when someone later revises the plan.</li>
+    <li><strong>At analysis · Python service</strong>Read a frozen cohort from PostgreSQL. Check for duplicates, missing follow-up, changed definitions and shared sponsors. Compute the estimates, save counts, prior, model version and study ID. Pause causal claims if the comparison fails review.</li>
+    <li><strong>At the meeting · Decision record</strong>Give an assistant the approved results and source links. Ask it to explain the estimates, caveats and options. The director records the action, rationale, owner and review date. Compare subsequent outcomes with the forecast.</li>
+  </ol>
+  <div class="note"><strong>Example architecture on Azure.</strong> A FastAPI application writes milestone events to <a href="https://learn.microsoft.com/en-us/azure/postgresql/overview">Azure Database for PostgreSQL</a>. A <a href="https://learn.microsoft.com/en-us/azure/container-apps/jobs">scheduled job in Azure Container Apps</a> runs the Python analysis. A read-only endpoint supplies the strategy dashboard and its assistant with the same versioned numbers. Keep the arithmetic and policy checks in tested code.</div>
+  <details><summary>What if we cannot randomize?</summary>
+    <p>Write down the trial you wish you could run, including who was eligible and when each team could first receive review. Compare teams at that same starting point. Use the graph to choose pre-assignment variables such as initial risk, dependency count and team capacity.</p>
+    <p>Check whether both policies occur in comparable groups. Estimate outcome rates within those groups, then average each policy over a common population, as in Exercise 2. Repeat over posterior draws to propagate uncertainty. With many small groups, consider a hierarchical model that lets related departments share information.</p>
+    <p>If only one team ever receives review or sponsor availability is unrecorded and drives outcomes, show an association and name the missing evidence. Collect better data or design a randomized rollout. More rows alone cannot fix a missing comparison.<sup><a href="#ref3">[3]</a></sup></p>
+  </details>
+  <details><summary>What changes if a sponsor serves several teams?</summary>
+    <p>If attention to one team delays another, one team’s outcome depends on others’ assignments. Consider randomizing whole sponsor groups, measuring total throughput and analysing at the assignment level or with a suitable multilevel model. The simple independent-team calculator would overstate precision when outcomes cluster positively.</p>
+  </details>
+  <h3>Apply the pattern to another initiative</h3>
+  <p>For a service desk, the KPI could be the share of tickets resolved within two days. The initiative is a short triage checklist. Complex tickets might be more likely to receive the checklist and still take longer. Randomly assign eligible independent service teams to a rollout phase, track resolution and reopen rates, and account for team clustering and time trends. Ask whether the gain covers the time spent on triage.</p>
+</section>
+
+<section id="python">
+  <div class="sectionNo">08 &nbsp; / &nbsp; Hands-on Python</div>
+  <h2>Reproduce the pilot in Python</h2>
+  <p>Copy this into <code>pilot.py</code> and run <code>python3 pilot.py</code>. It uses only the standard library. The code samples from the two posterior distributions, while the interactive chart uses a numerical grid. Small differences are expected.</p>
+  <div class="code">
+    <div class="between"><span>pilot.py &nbsp; / &nbsp; Python 3.8+</span><button id="copy" type="button" aria-live="polite">Copy code</button></div>
+    <pre tabindex="0" aria-label="Python simulation"><code id="pythonCode"><span class="k">from</span> random <span class="k">import</span> <span class="f">Random</span>
+<span class="k">from</span> statistics <span class="k">import</span> <span class="f">quantiles</span>, <span class="f">mean</span>
+
+rng = <span class="f">Random</span>(<span class="n">42</span>)
+draws = <span class="n">100_000</span>
+<span class="c"># Each pair is (on time, total) in a randomized group.</span>
+review, usual = (<span class="n">78</span>, <span class="n">100</span>), (<span class="n">68</span>, <span class="n">100</span>)
+a, b = <span class="n">1</span>, <span class="n">1</span>  <span class="c"># independent Beta priors</span>
+
+<span class="k">def</span> <span class="f">rate</span>(group):
+    y, n = group
+    <span class="k">return</span> rng.<span class="f">betavariate</span>(a + y, b + n - y)
+
+effects = [<span class="f">rate</span>(review) - <span class="f">rate</span>(usual) <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(draws)]
+cuts = <span class="f">quantiles</span>(effects, n=<span class="n">40</span>)
+<span class="f">print</span>(<span class="s">&quot;Mean lift (pp)&quot;</span>, <span class="f">round</span>(<span class="n">100</span> * <span class="f">mean</span>(effects), <span class="n">1</span>))
+<span class="f">print</span>(<span class="s">&quot;95% interval (pp)&quot;</span>, <span class="f">round</span>(<span class="n">100</span> * cuts[<span class="n">0</span>], <span class="n">1</span>),
+      <span class="f">round</span>(<span class="n">100</span> * cuts[-<span class="n">1</span>], <span class="n">1</span>))
+<span class="f">print</span>(<span class="s">&quot;P(lift &gt; 0)&quot;</span>, <span class="s">f&quot;</span>{<span class="f">mean</span>(d &gt; <span class="n">0</span> <span class="k">for</span> d <span class="k">in</span> effects):<span class="s">.1%</span>}<span class="s">&quot;</span>)
+<span class="f">print</span>(<span class="s">&quot;P(lift &gt;= 5 pp)&quot;</span>, <span class="s">f&quot;</span>{<span class="f">mean</span>(d &gt;= <span class="n">.05</span> <span class="k">for</span> d <span class="k">in</span> effects):<span class="s">.1%</span>}<span class="s">&quot;</span>)
+</code></pre>
+  </div>
+  <p class="small"><strong>Expected result.</strong> You should see about +9.8 pp on average, a 95% credible interval around −2.4 to +21.9 pp, a 94% chance of any gain and a 78% chance of at least 5 pp. The code splits the simulated effects into 40 equal-probability slices. Removing one slice from each end leaves the middle 95%.</p>
+  <p><strong>Try a sensitivity check.</strong> Change <code>a, b</code> to <code>14, 6</code> and compare with the matching prior in the lab. Then use <code>(390, 500)</code> and <code>(340, 500)</code> with the original prior. Which change affects the width of the interval more?</p>
+</section>
+
+<section id="review">
+  <div class="sectionNo">09 &nbsp; / &nbsp; Check your thinking</div>
+  <h2>What would you tell the steering committee?</h2>
+  <p>Answer each question before opening the explanation.</p>
+  <details><summary>1. Escalated projects are eight points behind. Should we stop escalating?</summary><p>First compare starting risk. In this example the reviewed group has far more difficult cases. A common risk mix reverses the sign of the gap. Check other common causes and uncertainty before attributing the difference to the policy.</p></details>
+  <details><summary>2. The model flags 80% of late cases. Is a flagged case 80% likely to be late?</summary><p>The detection rate conditions on being late. You need the fraction late among flagged cases. With 24 true warnings and 14 false alarms, that is about 63%. It can change if the underlying rate of delays changes.</p></details>
+  <details><summary>3. Should we compare only teams whose blockers cleared quickly?</summary><p>That would select on a possible consequence of review and remove part of the pathway of interest. For the total effect of assignment, keep all randomized teams in their original groups.</p></details>
+  <details><summary>4. Does a 94% chance of improvement mean a 94% chance of hitting the KPI?</summary><p>These are different events. In the pilot, any gain has probability 94.3%, a gain of at least five points has probability 78.2%, and an underlying fast-review rate of at least 80% has probability 27.8%.</p></details>
+  <h3>Use this prompt at your next review</h3>
+  <blockquote>For which teams, over what period, would which specific action improve which outcome, compared with what alternative? How large must the gain be to justify the cost, and what evidence would change our decision?</blockquote>
+</section>
+
+<section id="sources" class="sources">
+  <div class="sectionNo">10 &nbsp; / &nbsp; Further reading</div>
+  <h2>Where to go next</h2>
+  <ol>
+    <li id="ref1">Judea Pearl, <a href="https://ftp.cs.ucla.edu/pub/stat_ser/r481.pdf">The Seven Tools of Causal Inference</a>. Start with the three kinds of causal questions and the meaning of intervention.</li>
+    <li id="ref2">DAGitty, <a href="https://dagitty.net/learn/graphs/index.html">Variable Relationships in DAGs</a>. Practise reading paths and arrows.</li>
+    <li id="ref3">Miguel Hernán and James Robins, <a href="https://miguelhernan.org/whatifbook">Causal Inference: What If</a>. Chapters 1–3 cover effects, randomization, standardization and observational studies.</li>
+    <li id="ref4"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11588567/">Methods in causal inference. Part 1: causal diagrams and confounding</a>. Work through examples of mediators and colliders.</li>
+    <li id="ref5">Alicia Johnson, Miles Ott and Mine Çetinkaya-Rundel, <a href="https://www.bayesrulesbook.com/chapter-2.html">Bayes Rules! Chapter 2</a>. Update probabilities from evidence.</li>
+    <li id="ref6"><a href="https://www.bayesrulesbook.com/chapter-3.html">Bayes Rules! Chapter 3</a>. Derive the Beta-binomial update.</li>
+    <li id="ref7"><a href="https://www.bayesrulesbook.com/chapter-8.html">Bayes Rules! Chapter 8</a>. Interpret posterior intervals and predictions.</li>
+  </ol>
+  <p class="sub">All milestones, rates, resource costs and decision criteria in this tutorial are hypothetical. The historical comparison, flag example and pilot are separate examples.</p>
+</section>
+</main>
+</div>
+<footer class="end"><span>Tech Briefs &nbsp; / &nbsp; StrategyOps</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+// Integrate the independent Beta posteriors on midpoint grids, in probability units.
+const RES = 2000;
+function betaGrid(a,b){
+  const p=new Float64Array(RES);
+  let total=0,peak=-Infinity;
+  for(let i=0;i<RES;i++){
+    const x=(i+0.5)/RES;
+    p[i]=(a-1)*Math.log(x)+(b-1)*Math.log1p(-x);
+    if(p[i]>peak)peak=p[i];
+  }
+  for(let i=0;i<RES;i++)total+=p[i]=Math.exp(p[i]-peak);
+  for(let i=0;i<RES;i++)p[i]/=total;
+  return p;
+}
+function combine(n,review,usual,a,b){
+  const y=Math.round(n*review/100), z=Math.round(n*usual/100);
+  const A=a+y, B=b+n-y, C=a+z, D=b+n-z;
+  const fast=betaGrid(A,B),base=betaGrid(C,D);
+  const diff=new Float64Array(2*RES+1);
+  let target=0;
+  for(let i=0;i<RES;i++){
+    const w=fast[i];
+    if(i>=.8*RES)target+=w;
+    if(w<1e-18)continue;
+    for(let j=0;j<RES;j++)diff[RES+i-j]+=w*base[j];
+  }
+  function quantile(q){
+    let s=0;
+    for(let i=0;i<diff.length;i++){
+      if(s+diff[i]>=q&&diff[i]>0)return 100*(i-RES-.5+(q-s)/diff[i])/RES;
+      s+=diff[i];
+    }
+    return 100;
+  }
+  function above(pp){
+    const cut=RES+Math.round(RES*pp/100);
+    let p=diff[cut]*.5;
+    for(let i=cut+1;i<diff.length;i++)p+=diff[i];
+    return Math.min(1,p);
+  }
+  return {y,z,A,B,C,D,target,diff,quantile,above,mean:100*(A-C)/(n+a+b)};
+}
+const signed=(x,d=1)=>(Math.abs(x)<0.5*Math.pow(10,-d)?'':x<0?'−':'+')+Math.abs(x).toFixed(d);
+const chance=p=>p<.0005?'<0.1%':p>.9995?'>99.9%':(100*p).toFixed(1)+'%';
+const clean=x=>Number(x.toFixed(2)).toString();
+function drawCurve(m,threshold,narrow){
+  const W=narrow?340:620,H=narrow?190:220,pad=22,base=H-39,top=22;
+  const left=Math.floor(Math.min(-5,m.quantile(.00005))/10)*10;
+  const right=Math.ceil(Math.max(threshold+3,m.quantile(.99995))/10)*10;
+  const x=pp=>pad+(W-2*pad)*(pp-left)/(right-left);
+  const max=Math.max(...m.diff);
+  const at=i=>base-(base-top)*m.diff[i]/max;
+  let path='M '+pad+' '+base;
+  const start=Math.max(0,RES+left*RES/100),end=Math.min(RES*2,RES+right*RES/100);
+  const step=Math.max(1,Math.floor((end-start)/540));
+  for(let i=start;i<=end;i+=step){
+    if(m.diff[i]<max*.00003)continue;
+    path+=' L '+x(100*(i-RES)/RES).toFixed(2)+' '+at(i).toFixed(2);
+  }
+  path+=' L '+(W-pad)+' '+base+' Z';
+  const tx=x(threshold);
+  let svg='<defs><clipPath id="useful"><rect x="'+tx+'" y="0" width="'+(W-tx)+'" height="'+base+'"/></clipPath></defs>';
+  svg+='<g fill="#d5dcea"><path id="mass" d="'+path+'"/></g><use href="#mass" clip-path="url(#useful)" fill="#178075"/>';
+  svg+='<path d="M'+pad+' '+base+'H'+(W-pad)+' M'+x(0)+' 14V'+base+'" stroke="#5c7176" stroke-width="1.3" fill="none"/>';
+  svg+='<path d="M'+tx+' 18V'+base+'" stroke="#8e4e19" stroke-width="2.2" stroke-dasharray="5 4"/>';
+  const interval=(right-left)>(narrow?60:100)?20:10;
+  svg+='<g font-size="'+(narrow?12:14)+'" text-anchor="middle" fill="#39535a">';
+  for(let t=left;t<=right;t+=10){
+    if(t%interval)continue;
+    svg+='<text x="'+x(t)+'" y="'+(base+19)+'">'+signed(t,0)+'</text>';
+  }
+  svg+='<text font-size="'+(narrow?12:13)+'" fill="#8e4e19" x="'+tx+'" y="13" font-weight="650">+'+threshold+' pp</text>';
+  svg+='<text x="'+(W/2)+'" y="'+(H-1)+'" font-size="'+(narrow?11:12)+'">Change in on-time delivery (pp)</text></g>';
+  return svg;
+}
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=value};
+function setGraph(action){
+  el('riskLink').style.opacity=action?'0':'1';
+  el('see').setAttribute('aria-pressed',String(!action));
+  el('do').setAttribute('aria-pressed',String(action));
+  put('actionText',action?'Everyone':'Review');
+  put('actionSub',action?'reviewed':'assigned?');
+  put('dagDesc',action?'The assignment is fixed for all eligible teams. Baseline risk still affects delivery.':'Baseline risk influences both assignment and delivery. Early clearance may transmit the effect of review.');
+  put('dagCaption',action?'The arrow into assignment disappears because risk no longer selects who gets review. Risk still affects delivery. To estimate the effect, compare this scenario with usual handling for the same population.':'Directors use baseline risk to decide who gets help. Risk also affects delivery, so the two groups start out different.');
+}
+el('see').onclick=()=>setGraph(false);
+el('do').onclick=()=>setGraph(true);
+function mix(){
+  const risk=Number(el('mixRange').value),w=risk/100;
+  const fast=w*65+(1-w)*90, usual=w*50+(1-w)*85;
+  put('mixPct',risk+'%');
+  for(const [key,val] of [['A',fast],['B',usual]]){
+    put('mix'+key,clean(val)+'%');
+    el('mixBar'+key).style.width=val+'%';
+  }
+  put('mixGap','+'+clean(fast-usual)+' pp');
+  put('mixExplain','Per 100 comparable milestones, that is about '+clean(fast-usual)+' more on time if the assumptions below hold.');
+}
+el('mixRange').oninput=mix;
+el('mixReset').onclick=()=>{el('mixRange').value=50;mix()};
+let lastKey='',model;
+function pilot(){
+  const n=+el('sample').value,r=+el('reviewRate').value,u=+el('usualRate').value,t=+el('threshold').value;
+  const [a,b]=el('prior').value.split(',').map(Number);
+  const key=[n,r,u,a,b].join(',');
+  if(lastKey!==key){model=combine(n,r,u,a,b);lastKey=key}
+  const m=model,prob=m.above(t),any=m.above(0);
+  put('rLabel',r+'%');put('uLabel',u+'%');put('thLabel',t+' pp');
+  put('rCounts',m.y+' / '+n);put('uCounts',m.z+' / '+n);
+  put('rPost','Beta('+m.A+', '+m.B+')');put('uPost','Beta('+m.C+', '+m.D+')');
+  put('meanEffect',signed(m.mean)+' pp');
+  put('interval',signed(m.quantile(.025))+' to '+signed(m.quantile(.975)));
+  put('probAny',chance(any));put('probGood',chance(prob));put('probTarget',chance(m.target));
+  put('probTitle','Chance of at least '+t+' pp');
+  const narrow=el('plot').getBoundingClientRect().width<490;
+  el('plot').setAttribute('viewBox',narrow?'0 0 340 190':'0 0 620 220');
+  el('plot').innerHTML=drawCurve(m,t,narrow);
+  el('plot').setAttribute('aria-label','Posterior mean change '+signed(m.mean)+' percentage points. Probability of at least '+t+' points is '+chance(prob)+'.');
+  const pass=prob>=.90;
+  const near=Math.abs(prob-.9)<.0005;
+  const display=near?(prob*100).toFixed(3)+'%':chance(prob);
+  const title=pass?'Review workload and rework before expanding.':any<.1?'Pause expansion and investigate possible harm.':prob<.1?'Little support for expansion.':'Keep testing before expanding.';
+  put('decisionTitle',title);
+  put('decisionBody','The chance of gaining at least '+t+' pp is '+display+(pass?', meeting':', below')+' the 90% decision threshold.');
+}
+function preset(n,r,u){
+  el('sample').value=n;el('reviewRate').value=r;el('usualRate').value=u;
+  el('prior').value='1,1';el('threshold').value=5;pilot();
+}
+el('resetPilot').onclick=()=>preset(100,78,68);
+el('largePilot').onclick=()=>preset(500,78,68);
+el('tiePilot').onclick=()=>preset(100,68,68);
+for(const id of ['sample','prior','threshold','reviewRate','usualRate'])el(id).oninput=pilot;
+let resize;
+window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(pilot,100)});
+el('copy').onclick=async()=>{
+  const code=el('pythonCode');
+  try{
+    await navigator.clipboard.writeText(code.textContent);
+    put('copy','Copied');
+  }catch{
+    const range=document.createRange();range.selectNodeContents(code);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    put('copy','Selected · press Ctrl/Cmd+C');
+  }
+  setTimeout(()=>put('copy','Copy code'),3500);
+};
+const links=Array.from(document.querySelectorAll('nav a:not(.return)'));
+function here(){
+  const active=links.filter(link=>el(link.hash.slice(1)).getBoundingClientRect().top<110).pop();
+  links.forEach(link=>link.classList.toggle('active',link===active));
+}
+window.addEventListener('scroll',here,{passive:true});
+let expanded=[];
+window.addEventListener('beforeprint',()=>{expanded=Array.from(document.querySelectorAll('details:not([open])'));expanded.forEach(node=>node.open=true)});
+window.addEventListener('afterprint',()=>expanded.forEach(node=>node.open=false));
+mix();pilot();here();
+
+</script>
+</body>
+</html>

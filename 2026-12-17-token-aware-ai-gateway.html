@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical guide to token-aware admission control for enterprise AI applications with Azure API Management.">
+  <title>Token-aware admission control for enterprise AI | Tech Brief</title>
+  <style>
+    :root{--ink:#142136;--muted:#506278;--blue:#135fd2;--teal:#087c83;--line:#dbe4ed;--paper:#f5f8fc;--code:#101c30;--gold:#d68c28}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.64 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .shell{max-width:1080px;margin:auto;padding:0 24px}.hero{background:linear-gradient(126deg,#132844,#164867 65%,#087c83);color:#fff;padding:64px 0 58px}.hero p{color:#d7edf3;max-width:780px;margin:16px 0 0}.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#88e0e2}.hero h1{font-size:clamp(2.35rem,5vw,4rem);line-height:1.09;letter-spacing:-.035em;max-width:850px;margin:13px 0}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.pill{border:1px solid #96c6d0;border-radius:999px;padding:5px 13px;color:#e5f9fb;font-size:.8rem}
+    main{padding:44px 0 80px}.content{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 48px #18304b0d;padding:clamp(24px,5vw,58px)}
+    .lede{font-size:1.22rem;line-height:1.55;color:#26425c;margin-top:0}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 35px}.toc a{font-size:.83rem;background:#edf5fb;border-radius:8px;padding:7px 11px;text-decoration:none;font-weight:700}
+    section{margin-top:48px}h2{font-size:1.65rem;line-height:1.25;letter-spacing:-.02em;margin:0 0 18px}h3{font-size:1.13rem;margin:25px 0 8px}p,li{max-width:80ch}li{margin:7px 0}ul,ol{padding-left:24px}strong{color:#172e48}
+    .callout{border-left:5px solid var(--teal);background:#edfaf9;padding:16px 20px;border-radius:0 10px 10px 0;margin:20px 0}.warning{border-left-color:var(--gold);background:#fff7e9}
+    .diagram{border:1px solid var(--line);border-radius:16px;padding:22px;background:#f8fbff;margin:24px 0}.diagram figcaption{font-size:.86rem;color:var(--muted);margin-top:16px}.flow{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr;gap:10px;align-items:center}.node{background:#fff;border:1px solid #b9cce0;border-radius:12px;padding:16px;text-align:center;min-height:110px;display:flex;justify-content:center;align-items:center;flex-direction:column}.node.primary{background:#e8f9f7;border-color:#78bfc0}.node b{display:block;line-height:1.3}.node small{display:block;color:var(--muted);font-size:.8rem;line-height:1.4;margin-top:5px}.arrow{font-size:1.6rem;color:var(--teal);font-weight:700}.side{margin:12px auto 0;max-width:360px;text-align:center;border:1px solid #b9cce0;background:#fff;border-radius:10px;padding:11px;font-size:.9rem}.branch{color:var(--teal);text-align:center;font-size:1.3rem;line-height:1}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;vertical-align:top;padding:13px 15px;border-bottom:1px solid var(--line)}th{background:#eef4fa;font-size:.86rem}tr:last-child td{border-bottom:0}
+    .code-head{background:#23334b;color:#d8eaff;border-radius:12px 12px 0 0;padding:9px 15px;font:700 .81rem system-ui,sans-serif;letter-spacing:.03em}pre{margin:0 0 18px;overflow-x:auto;background:var(--code);color:#e5edfa;border-radius:0 0 12px 12px;padding:19px 21px;font:13.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code{background:#eef3f8;padding:1px 5px;border-radius:4px;font-size:.89em}.tag{color:#79d9ea}.attr{color:#b7a8ff}.str{color:#b9e58b}.comment{color:#8ca5bd}.kw{color:#edb5ff}.fn{color:#8edbff}.num{color:#ffce87}
+    .steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;position:relative;padding:12px 12px 12px 56px;background:#f7faff;border:1px solid var(--line);border-radius:10px;margin:10px 0;max-width:none}.steps li:before{content:counter(step);position:absolute;left:13px;top:12px;background:#dceef9;color:#15547b;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-weight:800;font-size:.83rem}
+    .sources a{overflow-wrap:anywhere}.foot{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:45px}
+    @media(max-width:750px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}.node{min-height:75px}.hero{padding:48px 0}.content{border-radius:13px}}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="shell">
+    <a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#d7edf3;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+    <div class="eyebrow">Daily tech brief · Azure AI architecture</div>
+    <h1>Put a token-aware gate in front of your AI models</h1>
+    <p>Azure API Management can give every application a fair share of model capacity. Here is how the policy works, where it fits, and what it cannot guarantee.</p>
+    <div class="meta"><span class="pill">17 December 2026</span><span class="pill">~7 minute read</span><span class="pill">Enterprise &amp; government use case</span></div>
+  </div></header>
+  <main class="shell"><article class="content">
+    <p class="lede">Imagine a government department with several AI assistants using one model deployment. A document summarizer starts a large batch at 9 a.m.; the caseworker assistant then slows down or receives throttling errors. A token-aware gateway gives each consuming application a defined share before its traffic reaches the model.</p>
+    <nav class="toc" aria-label="On this page"><a href="#idea">The idea</a><a href="#flow">How it works</a><a href="#use-case">Use case</a><a href="#implementation">Implementation</a><a href="#limits">Limits</a><a href="#sources">Sources</a></nav>
+
+    <section id="idea"><h2>The idea in plain language</h2>
+      <p>Models are usually constrained by <strong>tokens per minute</strong>, not simply requests per minute. A short classification request and a long report generation request have very different costs. The Azure API Management <code>llm-token-limit</code> policy watches prompt and completion tokens for each <em>counter key</em>. The key can represent an application subscription, team, or another trusted identity.</p>
+      <p>Set a per-minute limit to protect shared throughput and a longer quota to manage planned consumption. When the minute limit is reached, API Management returns <code>429 Too Many Requests</code>. When the quota is reached, it returns <code>403 Forbidden</code>. These are gateway controls; the model service still has its own deployment quota and may separately throttle requests. <a href="#ref1">[1]</a></p>
+      <div class="callout"><strong>One design decision matters most:</strong> use an identity assigned by the gateway, such as <code>context.Subscription.Id</code>, for the counter. A caller supplied <code>x-team</code> header alone is easy to change and should not define a spending limit.</div>
+    </section>
+
+    <section id="flow"><h2>How a request moves through the system</h2>
+      <figure class="diagram"><div class="flow">
+        <div class="node"><b>Caseworker app</b><small>Authenticated API consumer</small></div><div class="arrow" aria-hidden="true">→</div>
+        <div class="node primary"><b>Azure API Management</b><small>Identify consumer · check token limit · route request · record usage</small></div><div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>Model deployment</b><small>Microsoft Foundry / Azure OpenAI</small></div>
+      </div><div class="branch" aria-hidden="true">↑</div><div class="side">Azure Monitor / Application Insights<br><small>Token metrics and alerts</small></div><figcaption>The gateway policy sits on the LLM API. A separate backend pool may distribute traffic across approved model deployments; this diagram keeps the admission decision in focus. <a href="#ref2">[2]</a></figcaption></figure>
+      <ol>
+        <li>The app presents its API Management subscription key (or another configured caller authentication method).</li>
+        <li>The policy looks up the counter for that consumer. With prompt estimation enabled, it estimates prompt tokens before forwarding the request.</li>
+        <li>If capacity remains, the gateway forwards the request using its own backend authentication. For Azure-hosted models, a managed identity can remove backend API keys from applications.</li>
+        <li>After the model replies, the gateway uses reported token usage to update the counter. Under concurrency, several in-flight calls can still cause a temporary overshoot. <a href="#ref1">[1]</a> <a href="#ref3">[3]</a></li>
+      </ol>
+    </section>
+
+    <section id="use-case"><h2>Example: shared AI platform for public services</h2>
+      <p>A central platform team exposes a model endpoint to three internal products: a casework assistant, a document summarizer, and a policy search tool. Each receives its own API Management subscription. The casework assistant gets a higher minute limit because its requests are interactive; summarization runs at a lower limit and queues batch work when it receives <code>429</code>. The monthly token quota gives each product a predictable usage envelope. Numbers below are <em>illustrative starting points</em>, to be adjusted after measuring real prompt and completion sizes.</p>
+      <div class="table-wrap"><table><thead><tr><th>Consumer</th><th>Minute limit</th><th>Monthly quota</th><th>Behavior at limit</th></tr></thead><tbody>
+        <tr><td>Caseworker assistant</td><td>60,000 tokens</td><td>12 million tokens</td><td>Show a short retry message or queue safely</td></tr>
+        <tr><td>Document summarizer</td><td>15,000 tokens</td><td>5 million tokens</td><td>Pause batch jobs and resume later</td></tr>
+        <tr><td>Policy search tool</td><td>20,000 tokens</td><td>4 million tokens</td><td>Use a controlled fallback search experience</td></tr>
+      </tbody></table></div>
+      <p>Keep authorization to the underlying documents in the application and retrieval layer. A token gate controls model consumption; it does not decide which records a user may read. For government data, restrict routes to approved geographies and review how the chosen model deployment processes data before adding failover endpoints. <a href="#ref3">[3]</a></p>
+    </section>
+
+    <section id="implementation"><h2>Build it on Azure</h2>
+      <ol class="steps">
+        <li><strong>Import the model API.</strong> Add a supported OpenAI Chat Completions or Responses API to API Management. Confirm the selected tier supports the token policy and your chosen backend features. <a href="#ref1">[1]</a></li>
+        <li><strong>Give each product a stable identity.</strong> Enable subscriptions for this API or product, issue one subscription per application, and map those subscriptions to your internal ownership register. Protect and rotate the keys through your normal credential process.</li>
+        <li><strong>Let the gateway reach the model.</strong> Configure the model as an API Management backend. Where appropriate, grant the API Management managed identity the required model access role rather than placing a model key in each client. <a href="#ref3">[3]</a></li>
+        <li><strong>Apply and test the policy.</strong> Start with one consumer and a low limit in a nonproduction environment. Test normal usage, a minute limit, a monthly quota, streaming responses, and simultaneous calls. Promote the policy through your usual infrastructure change process.</li>
+        <li><strong>Observe and tune.</strong> Emit token metrics and alert on sustained <code>429</code> responses. Review the consumer's real usage before changing its allocation. API Management supports token metrics and Azure Monitor integration. <a href="#ref2">[2]</a></li>
+      </ol>
+      <h3>API Management policy example</h3>
+      <p>Attach this to the imported LLM API's policy. It shows one baseline per subscription. For different product allocations, use separate API or product policy scopes with distinct counter keys or a controlled policy expression. The minute and monthly numbers are examples.</p>
+      <div class="code-head">XML · Azure API Management policy</div><pre><code class="language-xml"><span class="tag">&lt;policies&gt;</span>
+  <span class="tag">&lt;inbound&gt;</span>
+    <span class="tag">&lt;base /&gt;</span>
+    <span class="tag">&lt;llm-token-limit</span>
+      <span class="attr">counter-key</span>=<span class="str">"@(context.Subscription.Id)"</span>
+      <span class="attr">tokens-per-minute</span>=<span class="str">"20000"</span>
+      <span class="attr">token-quota</span>=<span class="str">"4000000"</span>
+      <span class="attr">token-quota-period</span>=<span class="str">"Monthly"</span>
+      <span class="attr">estimate-prompt-tokens</span>=<span class="str">"true"</span>
+      <span class="attr">remaining-tokens-header-name</span>=<span class="str">"X-Remaining-Tokens"</span>
+      <span class="attr">tokens-consumed-header-name</span>=<span class="str">"X-Tokens-Consumed"</span> <span class="tag">/&gt;</span>
+  <span class="tag">&lt;/inbound&gt;</span>
+  <span class="tag">&lt;backend&gt;&lt;base /&gt;&lt;/backend&gt;</span>
+  <span class="tag">&lt;outbound&gt;&lt;base /&gt;&lt;/outbound&gt;</span>
+  <span class="tag">&lt;on-error&gt;&lt;base /&gt;&lt;/on-error&gt;</span>
+<span class="tag">&lt;/policies&gt;</span></code></pre>
+      <p>The <code>X-Tokens-Consumed</code> header appears after a backend response. The remaining count can be approximate. Treat headers as client guidance rather than a billing ledger. <a href="#ref1">[1]</a></p>
+      <h3>Python client behavior</h3>
+      <p>This minimal client handles the two gateway outcomes differently. Set <code>APIM_CHAT_URL</code> to the exact imported chat completions route. Replace the example model name with the name expected by that route.</p>
+      <div class="code-head">Python · standard library</div><pre><code class="language-python"><span class="kw">import</span> json
+<span class="kw">import</span> os
+<span class="kw">import</span> time
+<span class="kw">from</span> urllib.error <span class="kw">import</span> HTTPError
+<span class="kw">from</span> urllib.request <span class="kw">import</span> Request, urlopen
+
+url = os.environ[<span class="str">"APIM_CHAT_URL"</span>]
+key = os.environ[<span class="str">"APIM_SUBSCRIPTION_KEY"</span>]
+body = json.dumps({
+    <span class="str">"model"</span>: <span class="str">"casework-assistant"</span>,
+    <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Summarize this case note."</span>}],
+}).encode(<span class="str">"utf-8"</span>)
+
+<span class="kw">for</span> attempt <span class="kw">in</span> range(<span class="num">3</span>):
+    request = Request(url, data=body, headers={
+        <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+        <span class="str">"Ocp-Apim-Subscription-Key"</span>: key,
+    }, method=<span class="str">"POST"</span>)
+    <span class="kw">try</span>:
+        <span class="kw">with</span> urlopen(request, timeout=<span class="num">30</span>) <span class="kw">as</span> response:
+            print(json.load(response))
+        <span class="kw">break</span>
+    <span class="kw">except</span> HTTPError <span class="kw">as</span> error:
+        <span class="kw">if</span> error.code == <span class="num">429</span> <span class="kw">and</span> attempt &lt; <span class="num">2</span>:
+            delay = min(int(error.headers.get(<span class="str">"Retry-After"</span>, <span class="str">"5"</span>)), <span class="num">30</span>)
+            time.sleep(max(delay, <span class="num">1</span>))
+            <span class="kw">continue</span>
+        <span class="kw">if</span> error.code == <span class="num">403</span>:
+            <span class="kw">raise</span> RuntimeError(<span class="str">"Token quota reached; notify the platform owner"</span>) <span class="kw">from</span> error
+        <span class="kw">raise</span></code></pre>
+      <p>In a production batch worker, schedule a retry rather than keeping a worker idle. Distinguish gateway quota responses from other <code>403</code> causes using your API contract and telemetry.</p>
+    </section>
+
+    <section id="limits"><h2>Where the pattern needs care</h2>
+      <div class="table-wrap"><table><thead><tr><th>Constraint</th><th>Practical response</th></tr></thead><tbody>
+        <tr><td>Counters are local to each gateway, including regional and workspace gateways.</td><td>Do not present a multi region quota as one hard global cap. Use a central accounting service if you need a global financial ceiling. <a href="#ref1">[1]</a></td></tr>
+        <tr><td>Token counts arrive after completion; parallel calls can temporarily exceed a limit.</td><td>Keep headroom and also cap concurrency in batch workers. Test burst behavior. <a href="#ref1">[1]</a></td></tr>
+        <tr><td>Streaming and image prompts rely on estimates in some cases.</td><td>Validate counts against provider usage for your actual request mix. <a href="#ref1">[1]</a></td></tr>
+        <tr><td>Tokens are not money; model prices differ.</td><td>Use token limits for traffic fairness, and calculate spend separately from measured usage and model pricing.</td></tr>
+        <tr><td>Failover may cross an allowed data boundary.</td><td>Put only approved regions and deployments in a backend pool; test residency and access controls before routing traffic. <a href="#ref3">[3]</a></td></tr>
+      </tbody></table></div>
+      <div class="callout warning"><strong>When to use it:</strong> several applications or departments share model capacity and need a common control point. A single small application may be adequately served by limits on its own model deployment.</div>
+    </section>
+
+    <section id="sources" class="sources"><h2>Official sources</h2>
+      <ol>
+        <li id="ref1"><a href="https://learn.microsoft.com/en-us/azure/api-management/llm-token-limit-policy">Microsoft Learn — Limit large language model API token usage</a>. Policy syntax, supported tiers, responses, estimation and counter behavior.</li>
+        <li id="ref2"><a href="https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities">Microsoft Learn — AI gateway capabilities in Azure API Management</a>. Token limits, telemetry, backends and gateway features.</li>
+        <li id="ref3"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/generative-ai-gateway-multiple-models">Azure Architecture Center — Use a gateway in front of model deployments</a>. Identity, routing, resilience and data residency.</li>
+      </ol>
+    </section>
+    <div class="foot">Prepared 17 December 2026. Examples are illustrative; validate policy behavior, service tier, model API shape and regional requirements in your own Azure environment.</div>
+  </article></main>
+</body>
+</html>

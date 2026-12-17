@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical guide to Foundry IQ agentic retrieval for a government inspection assistant, with Azure architecture, Python code, permission controls, and evaluation plan.">
+  <title>Agentic retrieval with Foundry IQ | Tech Brief</title>
+  <style>
+    :root { color-scheme: light; --paper:#f7f8f6; --ink:#172a36; --muted:#4e6470; --blue:#145d82; --teal:#117766; --line:#cbd7dc; --wash:#eaf2f2; --code:#172834; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1.03rem/1.68 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100% - 2rem, 58rem); margin:auto; padding:clamp(1.5rem,5vw,4rem) 0 5rem; }
+    header { border-top:.35rem solid var(--teal); padding:1.3rem 0 2rem; border-bottom:1px solid var(--line); }
+    h1,h2 { font-family:Georgia,serif; line-height:1.14; letter-spacing:-.025em; }
+    h1 { font-size:clamp(2.55rem,7vw,4.6rem); margin:.55rem 0 1rem; max-width:16ch; }
+    h2 { font-size:clamp(1.65rem,4vw,2.2rem); margin:0 0 .8rem; }
+    h3 { font-size:1.08rem; margin:1.5rem 0 .4rem; }
+    p { margin:.45rem 0 1rem; } section { margin-top:2.8rem; }
+    a { color:var(--blue); text-underline-offset:.17em; } a:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+    .eyebrow { color:var(--teal); font-size:.83rem; letter-spacing:.08em; text-transform:uppercase; font-weight:750; }
+    .lede { font-size:1.23rem; color:var(--muted); max-width:65ch; }
+    .callout { background:var(--wash); border-left:.27rem solid var(--teal); padding:.8rem 1.1rem; border-radius:0 .45rem .45rem 0; }
+    .callout p:last-child { margin-bottom:0; }
+    .flow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.55rem; margin:1.4rem 0 0; }
+    .step { border:1px solid #a8c8ca; background:white; border-radius:.65rem; padding:.85rem .65rem; line-height:1.35; min-height:7rem; }
+    .step b { display:block; color:var(--blue); font-size:.84rem; margin-bottom:.4rem; }
+    .step small { display:block; color:var(--muted); font-size:.79rem; margin-top:.4rem; }
+    figcaption { color:var(--muted); font-size:.9rem; margin-top:.7rem; }
+    figure { margin:0; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.55rem; }
+    table { border-collapse:collapse; width:100%; min-width:37rem; font-size:.96rem; }
+    th,td { text-align:left; vertical-align:top; padding:.75rem .85rem; border-bottom:1px solid var(--line); }
+    th { background:#e9f1f2; } tr:last-child td { border-bottom:0; }
+    ol,ul { padding-left:1.35rem; } li { margin:.42rem 0; }
+    pre { overflow:auto; background:var(--code); color:#e8f1f2; padding:1.1rem 1.3rem; border-radius:.62rem; line-height:1.5; font-size:.87rem; tab-size:4; }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; } :not(pre)>code { font-size:.92em; color:#075a65; }
+    .kw { color:#a8d7ff; } .st { color:#bce4a4; } .cm { color:#b7c7d0; } .fn { color:#f7d798; } .num { color:#edb9de; }
+    .sources { border-top:1px solid var(--line); padding-top:1.5rem; } .sources li { overflow-wrap:anywhere; }
+    @media(max-width:43rem) { .flow { grid-template-columns:1fr; } .step { min-height:0; } }
+    @media print { body { background:#fff; } main { width:100%; padding:0; } pre { white-space:pre-wrap; break-inside:avoid; } .step { break-inside:avoid; } }
+  </style>
+</head>
+<body><main><article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+  <header>
+    <div class="eyebrow">Tech brief · <time datetime="2026-12-12">12 December 2026</time> · AI architecture / Azure</div>
+    <h1>Agentic retrieval with Foundry IQ</h1>
+    <p class="lede">Give an enterprise agent a dependable way to find evidence across several sources, with references and a record of what it searched.</p>
+  </header>
+
+  <section aria-labelledby="idea"><h2 id="idea">The idea, simply</h2>
+    <p>A conventional RAG application often sends one search query to one index and gives the results to a language model. That works for a direct question. A harder question may contain several parts: a fact to find, a rule to interpret, and a source to cite.</p>
+    <p><strong>Agentic retrieval</strong> lets a knowledge base plan focused searches, choose among its knowledge sources, run searches in parallel, rerank the evidence, and return grounding content plus optional references and activity details. In Microsoft's current naming, this capability sits in <strong>Foundry IQ (Azure AI Search)</strong>. The knowledge base handles <em>how to retrieve</em>; your application still owns the user experience, authorization, business logic, and final decision. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">[1]</a></p>
+    <div class="callout"><p><strong>Useful distinction:</strong> <code>minimal</code> searches without model-based query planning. <code>low</code> uses one model planning pass; <code>medium</code> can search more deeply and consider another iteration. Answer synthesis is a separate choice. For a simple FAQ, a single search or <code>minimal</code> may be enough. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-set-retrieval-reasoning-effort">[2]</a></p></div>
+  </section>
+
+  <section aria-labelledby="case"><h2 id="case">A government use case</h2>
+    <p>Imagine a state inspection department. A manager asks: <em>“Which districts have overdue fire inspections this month, and what escalation rule applies?”</em></p>
+    <p>The status records live in an operational database. Escalation rules live in approved policy documents. An assistant must find both, show dates and citations, and avoid claiming that a policy exception exists unless the source says so. It should make the overdue calculation from structured records in application code, rather than letting a model estimate it from prose.</p>
+    <figure aria-label="Agentic retrieval flow">
+      <div class="flow">
+        <div class="step"><b>1 · User</b>Asks one compound question<small>Districts + rule</small></div>
+        <div class="step"><b>2 · API</b>Checks identity and scope<small>Entra ID + app RBAC</small></div>
+        <div class="step"><b>3 · Knowledge base</b>Plans and routes searches<small>Low effort for this example</small></div>
+        <div class="step"><b>4 · Sources</b>Find status and policy<small>SQL/index + Blob/index</small></div>
+        <div class="step"><b>5 · Answer</b>Combines facts with citations<small>Human reviews actions</small></div>
+      </div>
+      <figcaption>Conceptual flow. The operational calculation and permission checks remain in the application boundary.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="building"><h2 id="building">How to build it on Azure</h2>
+    <div class="table-wrap"><table><thead><tr><th>Layer</th><th>Service / responsibility</th><th>Practical setup</th></tr></thead><tbody>
+      <tr><td>Identity and entry</td><td>Microsoft Entra ID, API Management, FastAPI on Azure Container Apps or AKS</td><td>Authenticate the manager; enforce department, district, and action permissions before retrieval.</td></tr>
+      <tr><td>Source data</td><td>Azure SQL for inspections; Blob Storage or SharePoint for signed policies</td><td>Keep records and the current approved policy in their systems of record.</td></tr>
+      <tr><td>Retrieval</td><td>Foundry IQ knowledge sources and one knowledge base</td><td>Use an Azure SQL knowledge source or curated search index for status; a Blob or indexed SharePoint knowledge source for policy. Add title, effective date, source URL, district, and document ID to searchable metadata. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview">[3]</a></td></tr>
+      <tr><td>Model</td><td>Azure OpenAI in Foundry Models</td><td>Configure a supported model on the knowledge base for <code>low</code> planning; use the app's answer model if you prefer to synthesize outside retrieval.</td></tr>
+      <tr><td>Operations</td><td>Application Insights / OpenTelemetry, Key Vault, private networking where required</td><td>Record latency, selected sources, reference IDs, token use, failures, and policy version. Keep secrets out of traces.</td></tr>
+    </tbody></table></div>
+    <p>The <code>2026-10-01</code> Search REST contract generally supports <code>minimal</code>, <code>low</code>, and <code>medium</code>, model-backed planning, citations, and answer synthesis. Specific source types and portal/SDK features can still have preview-only requirements; check the version for each source before deployment. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">[1]</a> <a href="https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview">[3]</a></p>
+  </section>
+
+  <section aria-labelledby="code"><h2 id="code">Python: call the knowledge base</h2>
+    <p>First, create and populate two <code>searchIndex</code> knowledge sources, attach them to a knowledge base named <code>inspection-kb</code>, and configure a supported planning model. The code below is the request path in a FastAPI-style service. It uses the generally available REST version and returns <strong>extractive evidence</strong>; the application can then calculate overdue districts and compose the final answer. The end-user token is obtained by a proper delegated flow in the API layer, such as on-behalf-of. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve">[4]</a></p>
+    <pre><code class="language-python"><span class="kw">import</span> os
+<span class="kw">import</span> requests
+<span class="kw">from</span> azure.identity <span class="kw">import</span> DefaultAzureCredential
+
+SEARCH_ENDPOINT = os.environ[<span class="st">"SEARCH_ENDPOINT"</span>].rstrip(<span class="st">"/"</span>)
+KB_NAME = <span class="st">"inspection-kb"</span>
+
+<span class="kw">def</span> <span class="fn">retrieve_evidence</span>(question: str, user_search_token: str) -&gt; dict:
+    <span class="cm"># The service identity authorizes the Search operation.</span>
+    service_token = DefaultAzureCredential().get_token(
+        <span class="st">"https://search.azure.com/.default"</span>
+    ).token
+
+    body = {
+        <span class="st">"messages"</span>: [{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: [
+            {<span class="st">"type"</span>: <span class="st">"text"</span>, <span class="st">"text"</span>: question}
+        ]}],
+        <span class="st">"retrievalReasoningEffort"</span>: {<span class="st">"kind"</span>: <span class="st">"low"</span>},
+        <span class="st">"outputMode"</span>: <span class="st">"extractiveData"</span>,
+        <span class="st">"includeActivity"</span>: <span class="kw">True</span>,
+        <span class="st">"maxRuntimeInSeconds"</span>: <span class="num">30</span>,
+        <span class="st">"maxOutputDocuments"</span>: <span class="num">8</span>,
+        <span class="st">"maxOutputSizeInTokens"</span>: <span class="num">6000</span>,
+        <span class="st">"knowledgeSourceParams"</span>: [
+            {<span class="st">"knowledgeSourceName"</span>: <span class="st">"inspection-status-ks"</span>,
+             <span class="st">"kind"</span>: <span class="st">"searchIndex"</span>, <span class="st">"includeReferences"</span>: <span class="kw">True</span>},
+            {<span class="st">"knowledgeSourceName"</span>: <span class="st">"inspection-policy-ks"</span>,
+             <span class="st">"kind"</span>: <span class="st">"searchIndex"</span>, <span class="st">"includeReferences"</span>: <span class="kw">True</span>},
+        ],
+    }
+    response = requests.post(
+        f<span class="st">"{SEARCH_ENDPOINT}/knowledgebases('{KB_NAME}')/retrieve"</span>,
+        params={<span class="st">"api-version"</span>: <span class="st">"2026-10-01"</span>},
+        headers={
+            <span class="st">"Authorization"</span>: f<span class="st">"Bearer {service_token}"</span>,
+            <span class="st">"x-ms-query-source-authorization"</span>: user_search_token,
+        },
+        json=body,
+        timeout=<span class="num">35</span>,
+    )
+    response.raise_for_status()
+    data = response.json()
+    <span class="kw">return</span> {key: data.get(key) <span class="kw">for</span> key <span class="kw">in</span>
+            (<span class="st">"response"</span>, <span class="st">"references"</span>, <span class="st">"activity"</span>)}
+</code></pre>
+    <p><strong>How to read the result:</strong> <code>response</code> contains grounding text, <code>references</code> links it to source documents, and <code>activity</code> shows retrieval steps. A reference is evidence to inspect, not proof that your business rule was applied correctly. The <code>low</code> request requires a model in the knowledge base. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve">[4]</a></p>
+  </section>
+
+  <section aria-labelledby="security"><h2 id="security">Security and correctness checks</h2>
+    <ol>
+      <li><strong>Keep both identities.</strong> The <code>Authorization</code> token lets the service call Search. A delegated user's token in <code>x-ms-query-source-authorization</code> is used for document-permission evaluation where supported. A service token must never be passed off as the user. Ingestion must also preserve permission metadata; the query header cannot recreate missing ACLs. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve">[4]</a> <a href="https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview">[5]</a></li>
+      <li><strong>Apply business scope separately.</strong> Restrict the user to authorized districts and operations in the API. Test source-specific permission behavior before exposing mixed sources in one knowledge base.</li>
+      <li><strong>Use dates as data.</strong> Store effective dates and superseded flags on policies; show the policy version used. Compute overdue status from timestamps and rules in code, then cite the policy text used to explain the escalation.</li>
+      <li><strong>Do not turn a citation into a public link.</strong> Some generated citation URLs point to Search documents and still require authorization. The UI should use an authorized document-read path or safe source URL after checking access. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve">[4]</a></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="pilot"><h2 id="pilot">A useful two-week pilot</h2>
+    <ol>
+      <li>Curate 30–50 inspection records and 10–15 current policy documents. Include revoked policies and similarly named districts as hard cases.</li>
+      <li>Build a simple baseline: one query against the status index and one against policy. Then test <code>minimal</code> and <code>low</code> on the same questions.</li>
+      <li>Score 40 realistic questions for <strong>correct districts</strong>, <strong>correct policy version</strong>, <strong>citation support</strong>, <strong>unauthorized result rate</strong>, p95 latency, and cost per answer. Require zero unauthorized disclosures.</li>
+      <li>Roll out as a read-only decision aid. Let a manager approve escalations in the existing workflow; do not let the assistant write enforcement outcomes during the pilot.</li>
+    </ol>
+    <p>The tradeoff to watch is retrieval quality versus latency and model cost. Model planning helps most when questions need decomposition or source selection; it adds work compared with a single search. <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">[1]</a></p>
+  </section>
+
+  <section class="sources" aria-labelledby="sources"><h2 id="sources">Primary sources</h2>
+    <ol>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">Microsoft Learn: Agentic retrieval overview</a> — architecture, GA/preview split, billing.</li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-set-retrieval-reasoning-effort">Microsoft Learn: Set retrieval reasoning effort</a> — minimal, low, medium behavior.</li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview">Microsoft Learn: Knowledge source overview</a> — source types and indexed/remote behavior.</li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve">Microsoft Learn: Retrieve from a knowledge base</a> — REST request and permission header.</li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview">Microsoft Learn: Document-level access control</a> — ingestion and query-time enforcement.</li>
+    </ol>
+    <p>Checked 12 December 2026. The government scenario and pilot numbers are illustrative design recommendations, not Microsoft product claims.</p>
+  </section>
+</article></main></body></html>

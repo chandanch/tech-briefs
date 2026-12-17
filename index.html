@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practical daily tech briefs on AI architecture, agents, knowledge graphs, Azure, AWS, and software engineering.">
+  <meta name="color-scheme" content="light">
+  <title>Tech Briefs | One useful idea each day</title>
+  <style>
+    :root{--ink:#172637;--muted:#52677a;--line:#d9e4e9;--paper:#f6f9f9;--white:#fff;--teal:#087a72;--teal-dark:#075c57;--navy:#122c3f;--accent:#b5eee4}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--teal-dark);text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e8aa48;outline-offset:3px}.wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+    .hero{background:radial-gradient(circle at 87% 9%,#2c796f 0,transparent 28%),linear-gradient(135deg,#112a3c,#184456 65%,#175f5a);color:#fff;padding:24px 0 72px}.top{display:flex;justify-content:space-between;gap:24px;align-items:center}.brand{font-size:.85rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:#c6f3ea}.top nav{display:flex;gap:18px;flex-wrap:wrap}.top nav a{color:#e8f7f3;text-decoration:none;font-size:.91rem}.top nav a:hover{text-decoration:underline}.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr);gap:30px;align-items:end;padding-top:64px}.kicker{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:var(--accent)}h1{font-size:clamp(2.6rem,6vw,5.3rem);line-height:1.04;letter-spacing:-.055em;max-width:790px;margin:14px 0 20px}.hero p{font-size:1.13rem;max-width:650px;color:#d2e8e9;margin:0}.hero-aside{border:1px solid #7baaa9;border-radius:18px;background:#ffffff10;padding:24px;color:#e2f4f1}.hero-aside strong{display:block;color:#fff;font-size:2.4rem;line-height:1.15;letter-spacing:-.04em}.hero-aside span{display:block;margin-top:7px;font-size:.93rem}
+    main{padding:42px 0 70px}.section{margin:0 0 55px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:19px}.overline{font-size:.77rem;text-transform:uppercase;letter-spacing:.13em;color:var(--teal-dark);font-weight:850;margin:0 0 4px}h2{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.035em;line-height:1.2;margin:0}.section-note{color:var(--muted);margin:0;max-width:550px}.featured,.card{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 32px #122c3f08}.featured{display:grid;grid-template-columns:1.55fr .85fr;overflow:hidden}.featured-main{padding:clamp(24px,4vw,42px)}.featured-side{background:#e9f5f2;border-left:1px solid #cae2db;padding:clamp(24px,4vw,38px);display:flex;flex-direction:column;justify-content:space-between}.date{display:inline-block;color:var(--teal-dark);font-size:.78rem;letter-spacing:.1em;font-weight:850;text-transform:uppercase}.category{display:inline-block;margin-left:12px;color:#597181;font-size:.78rem;font-weight:700}.featured h3{font-size:clamp(1.75rem,3.2vw,2.65rem);line-height:1.17;letter-spacing:-.035em;margin:16px 0 15px}.featured p{font-size:1.08rem;color:#425a6c;margin:0 0 24px}.take-label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;font-weight:850;color:var(--teal-dark);margin-bottom:10px}.featured-side p{font-size:1.05rem;color:#234b4b;margin:0}.btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;background:var(--teal-dark);color:#fff;padding:11px 17px;border-radius:9px;font-weight:800;font-size:.9rem}.btn:hover{background:#044740}.featured-side .btn{margin-top:24px;align-self:flex-start}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:23px;display:flex;flex-direction:column;min-height:270px}.card h3{font-size:1.18rem;line-height:1.35;margin:12px 0 8px;letter-spacing:-.015em}.card p{font-size:.93rem;color:#4c6172;margin:0 0 13px}.card .take{border-top:1px solid var(--line);padding-top:13px;margin-top:auto}.card .take b{color:var(--teal-dark)}.card a{display:inline-block;margin-top:17px;font-weight:800;text-decoration:none}.card a:hover{text-decoration:underline}.card .category{margin-left:0;display:block;margin-top:3px}
+    .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap}.search{flex:1;min-width:min(290px,100%);padding:12px 15px;border:1px solid #b8ccd1;background:#fff;border-radius:10px;font:inherit;color:var(--ink)}.count{color:var(--muted);font-size:.9rem;font-weight:700}.archive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.archive .card{min-height:230px}.empty{background:#fff;border:1px dashed #b8ccd1;border-radius:14px;padding:24px;color:var(--muted)}.status{color:var(--muted)}.error{color:#a72d28}.footer{border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;padding:25px 0 45px}.footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    @media(max-width:850px){.hero-grid,.featured{grid-template-columns:1fr}.hero-grid{padding-top:45px}.featured-side{border-left:0;border-top:1px solid #cae2db}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.wrap{width:min(100% - 30px,1180px)}.hero{padding-bottom:50px}.top{align-items:flex-start;flex-direction:column;gap:11px}.top nav{gap:12px}.grid,.archive{grid-template-columns:1fr}.card{min-height:0}.hero-aside strong{font-size:2rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media(min-width:851px){.hero{padding-bottom:40px}.hero-grid{padding-top:36px}h1{font-size:clamp(2.6rem,4vw,3.7rem);max-width:680px}.hero-aside{align-self:center}}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="top"><div class="brand">Tech Briefs</div><nav aria-label="Main navigation"><a href="#today">Topic of the day</a><a href="#week">This week</a><a href="#all">All topics</a></nav></div>
+    <div class="hero-grid"><div><div class="kicker">One useful idea each day</div><h1>Make new technology practical.</h1><p>Clear, hands-on briefs about AI systems, agents, knowledge graphs, software architecture, Azure, and AWS. Each topic connects the idea to a real enterprise or public-sector use case.</p></div><div class="hero-aside"><strong id="brief-count">—</strong><span>published briefs in the collection</span><span id="latest-date"></span></div></div>
+  </div></header>
+  <main class="wrap">
+    <section class="section" id="today" aria-labelledby="today-title"><div class="section-heading"><div><p class="overline">01 / Featured</p><h2 id="today-title">Topic of the day</h2></div><p class="section-note" id="today-note">A focused read for today.</p></div><div id="featured" class="status" aria-live="polite">Loading today’s topic…</div></section>
+    <section class="section" id="week" aria-labelledby="week-title"><div class="section-heading"><div><p class="overline">02 / Week in focus</p><h2 id="week-title">This week’s topics</h2></div><p class="section-note" id="week-range"></p></div><div id="week-grid" class="grid status" aria-live="polite">Loading this week’s topics…</div></section>
+    <section class="section" id="all" aria-labelledby="all-title"><div class="section-heading"><div><p class="overline">03 / Explore</p><h2 id="all-title">Full list of topics</h2></div><p class="section-note">Search by title, theme, summary, or takeaway.</p></div><div class="toolbar"><label for="search" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Search topics</label><input id="search" class="search" type="search" placeholder="Search briefs…" autocomplete="off"><span id="result-count" class="count"></span></div><div id="archive" class="archive status" aria-live="polite">Loading all topics…</div></section>
+  </main>
+  <footer class="footer"><div class="wrap"><span>Tech Briefs · Practical architecture, one topic at a time.</span><a href="https://github.com/chandanch/tech-briefs">Browse source on GitHub</a></div></footer>
+  <noscript><div class="wrap empty">Enable JavaScript to load the brief catalog. You can also browse the HTML files in the <a href="https://github.com/chandanch/tech-briefs">GitHub repository</a>.</div></noscript>
+  <script>
+    const timezone = "Asia/Kolkata";
+    const dateParts = new Intl.DateTimeFormat("en-GB", {timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit"}).formatToParts(new Date());
+    const part = type => dateParts.find(item => item.type === type).value;
+    const today = `${part("year")}-${part("month")}-${part("day")}`;
+    const dayDate = new Date(`${today}T00:00:00Z`);
+    const offset = (dayDate.getUTCDay() + 6) % 7;
+    const monday = new Date(dayDate); monday.setUTCDate(dayDate.getUTCDate() - offset);
+    const sunday = new Date(monday); sunday.setUTCDate(monday.getUTCDate() + 6);
+    const iso = date => date.toISOString().slice(0, 10);
+    const readable = date => new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}).format(new Date(`${date}T00:00:00Z`));
+    const byId = id => document.getElementById(id);
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+    function card(brief) {
+      const article = element("article", "card");
+      article.append(element("span", "date", readable(brief.date)), element("span", "category", brief.category));
+      article.append(element("h3", "", brief.title), element("p", "", brief.summary));
+      const take = element("p", "take");
+      take.append(element("b", "", "Key takeaway · "), document.createTextNode(brief.takeaway));
+      article.append(take);
+      const link = element("a", "", "Read brief →");
+      link.href = brief.href;
+      link.setAttribute("aria-label", `Read ${brief.title}`);
+      article.append(link);
+      return article;
+    }
+    function renderArchive(briefs, query = "") {
+      const q = query.trim().toLocaleLowerCase();
+      const matches = briefs.filter(brief => [brief.title, brief.category, brief.summary, brief.takeaway].some(value => value.toLocaleLowerCase().includes(q)));
+      byId("archive").replaceChildren(...matches.map(card));
+      if (!matches.length) byId("archive").append(element("p", "empty", "No briefs match that search."));
+      byId("result-count").textContent = `${matches.length} of ${briefs.length} briefs`;
+    }
+    async function loadBriefs() {
+      const response = await fetch("briefs.json", {cache: "no-cache"});
+      if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("Brief catalog is invalid");
+      const briefs = data.filter(brief => brief.date <= today && /^\d{4}-\d{2}-\d{2}$/.test(brief.date) && ["title", "category", "summary", "takeaway", "href"].every(key => typeof brief[key] === "string") && /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.html$/.test(brief.href));
+      briefs.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+      byId("brief-count").textContent = briefs.length;
+      byId("latest-date").textContent = briefs.length ? `Latest · ${readable(briefs[0].date)}` : "";
+      const current = briefs.find(brief => brief.date === today);
+      const featured = current || briefs[0];
+      const featureBox = byId("featured");
+      featureBox.replaceChildren(); featureBox.classList.remove("status");
+      if (featured) {
+        if (!current) {byId("today-title").textContent = "Latest published topic"; byId("today-note").textContent = "Today’s brief has not been published yet. Start with the latest one.";}
+        const main = element("div", "featured-main");
+        main.append(element("span", "date", readable(featured.date)), element("span", "category", featured.category));
+        main.append(element("h3", "", featured.title), element("p", "", featured.summary));
+        const side = element("div", "featured-side");
+        const takeaway = element("div"); takeaway.append(element("span", "take-label", "Key takeaway"), element("p", "", featured.takeaway));
+        const link = element("a", "btn", "Read the brief →"); link.href = featured.href;
+        side.append(takeaway, link); featureBox.append(main, side); featureBox.classList.add("featured");
+      } else featureBox.append(element("p", "empty", "No briefs have been published yet."));
+      const week = briefs.filter(brief => brief.date >= iso(monday) && brief.date <= iso(sunday));
+      byId("week-range").textContent = `${readable(iso(monday))} – ${readable(iso(sunday))} · India time`;
+      byId("week-grid").replaceChildren(...week.map(card));
+      if (!week.length) byId("week-grid").append(element("p", "empty", "No briefs have been published this week yet. Browse the full list below."));
+      renderArchive(briefs, byId("search").value);
+      byId("search").addEventListener("input", event => renderArchive(briefs, event.target.value));
+    }
+    loadBriefs().catch(error => {
+      for (const id of ["featured", "week-grid", "archive"]) {
+        const node = byId(id); node.replaceChildren(element("p", "empty error", "Couldn’t load the catalog. Refresh the page or browse the briefs on GitHub below."));
+      }
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+[
+  {
+    "date": "2026-12-17",
+    "title": "Put a token-aware gate in front of your AI models",
+    "category": "Azure AI architecture",
+    "summary": "Use Azure API Management to give each application a fair share of shared model capacity.",
+    "takeaway": "Each gateway counts tokens independently. Enforce a shared budget with a central quota service.",
+    "href": "2026-12-17-token-aware-ai-gateway.html"
+  },
+  {
+    "date": "2026-12-16",
+    "title": "Put a SHACL gate before your AI knowledge graph",
+    "category": "Knowledge graphs",
+    "summary": "Validate AI-extracted RDF before loading it into a strategy knowledge graph.",
+    "takeaway": "Treat graph facts as untrusted until they pass explicit shape rules and provenance checks.",
+    "href": "2026-12-16-shacl-validation-gate.html"
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Fast, isolated code execution with Azure Container Apps sessions",
+    "category": "Azure architecture",
+    "summary": "Run AI-generated or user-submitted code in short-lived isolated sessions.",
+    "takeaway": "Keep untrusted execution separate from the application and control session lifetime, identity, and network access.",
+    "href": "2026-12-15-azure-container-apps-dynamic-sessions.html"
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Causal and Bayesian reasoning for StrategyOps",
+    "category": "AI decision systems",
+    "summary": "Explore how causal assumptions and Bayesian updating support better operational decisions.",
+    "takeaway": "Separate correlation from intervention, then revise beliefs as evidence arrives.",
+    "href": "2026-12-15-causal-bayesian-reasoning-strategyops.html"
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Make Bedrock spend traceable to each application",
+    "category": "AWS architecture",
+    "summary": "Connect Amazon Bedrock usage to applications through inference profiles, metadata, logs, and gateway records.",
+    "takeaway": "Use AWS billing and invocation evidence to reconcile gateway estimates with actual provider spend.",
+    "href": "2026-12-14-bedrock-cost-attribution.html"
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Test the agent's decisions, not just its answer",
+    "category": "Agent harness",
+    "summary": "Build an evaluation harness for a municipal casework agent's actions, tool use, and outcomes.",
+    "takeaway": "A plausible final answer is insufficient when the agent took an unsafe route to get there.",
+    "href": "2026-12-13-agent-evaluation-harness.html"
+  },
+  {
+    "date": "2026-12-12",
+    "title": "Agentic retrieval with Foundry IQ",
+    "category": "Context engineering",
+    "summary": "Use agentic retrieval to collect relevant, permission-aware evidence for an inspection assistant.",
+    "takeaway": "Retrieval quality and source permissions shape the answer before generation begins.",
+    "href": "2026-12-12-agentic-retrieval-foundry-iq.html"
+  },
+  {
+    "date": "2026-12-11",
+    "title": "Durable AI workflows for permit intake",
+    "category": "AI system design",
+    "summary": "Combine AI drafting, human approval, retries, and stateful execution in permit intake.",
+    "takeaway": "Persist workflow state and make side effects idempotent so a restart cannot duplicate a notice.",
+    "href": "2026-12-11-durable-ai-workflows.html"
+  },
+  {
+    "date": "2026-12-11",
+    "title": "Graph RAG for government procurement",
+    "category": "Graph RAG",
+    "summary": "Connect suppliers, awards, and source notices to answer procurement questions.",
+    "takeaway": "Use graph relationships to navigate evidence, then ground every answer in source records.",
+    "href": "2026-12-11-graph-rag-procurement.html"
+  },
+  {
+    "date": "2026-12-11",
+    "title": "Trace an AI agent end to end",
+    "category": "AI observability",
+    "summary": "Instrument an agent with OpenTelemetry and follow its calls through Azure Monitor.",
+    "takeaway": "Trace model, tool, and application spans together to understand latency and failures.",
+    "href": "2026-12-11-otel-agent-observability.html"
+  }
+]

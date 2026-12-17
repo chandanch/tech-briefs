@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Validate AI-extracted RDF with SHACL before loading a government strategy knowledge graph; includes Turtle, Python, Neo4j, and Azure architecture.">
+<title>Put a SHACL gate before your AI knowledge graph | Tech Brief</title>
+<style>
+:root{color-scheme:light;--paper:#f9f8f5;--ink:#222b32;--muted:#56646b;--accent:#614d84;--line:#d8d4de;--wash:#f0ecf5;--code:#222535}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1.04rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(100% - 2rem,58rem);margin:auto;padding:clamp(1.5rem,6vw,4rem) 0 5rem}
+header{border-top:.36rem solid var(--accent);border-bottom:1px solid var(--line);padding:1.3rem 0 2rem}h1,h2{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em}h1{font-size:clamp(2.5rem,7vw,4.4rem);max-width:17ch;margin:.5rem 0 1rem}h2{font-size:clamp(1.6rem,4vw,2.15rem);margin:0 0 .7rem}h3{font-size:1.08rem;margin:1.3rem 0 .4rem}
+.date{font-size:.84rem;text-transform:uppercase;letter-spacing:.08em;font-weight:750;color:var(--accent)}.lede{font-size:1.22rem;color:var(--muted);max-width:65ch}section{margin-top:2.7rem}p{margin:.45rem 0 1rem}a{color:#145f75;text-underline-offset:.17em}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.callout{background:var(--wash);border-left:.25rem solid var(--accent);padding:.8rem 1.1rem;border-radius:0 .45rem .45rem 0}.callout p:last-child{margin-bottom:0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin:1.4rem 0 0}.flow div{background:white;border:1px solid #c3b7d1;border-radius:.6rem;padding:.78rem;line-height:1.35}.flow b{display:block;color:var(--accent);font-size:.84rem;margin-bottom:.3rem}.flow small{display:block;color:var(--muted);margin-top:.4rem}figcaption{font-size:.9rem;color:var(--muted);margin-top:.7rem}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.55rem}table{border-collapse:collapse;width:100%;min-width:36rem;font-size:.96rem}th,td{text-align:left;vertical-align:top;padding:.7rem .8rem;border-bottom:1px solid var(--line)}th{background:#eee9f2}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#edf0f4;overflow:auto;border-radius:.6rem;padding:1.1rem 1.25rem;font-size:.85rem;line-height:1.5;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;color:#68528c}.k{color:#add7ff}.s{color:#bde8af}.n{color:#f2bce5}.c{color:#bfc6d0}.f{color:#f3d69e}
+ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}@media(max-width:46rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
+</style></head><body><main><article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+<header><div class="date">Tech brief · <time datetime="2026-12-16">16 December 2026</time> · Knowledge graphs / AI architecture</div><h1>Put a SHACL gate before your AI knowledge graph</h1><p class="lede">An LLM can extract useful entities and relationships from documents. SHACL gives your team a repeatable way to reject malformed graph facts before they become shared knowledge.</p></header>
+
+<section><h2>What SHACL does</h2>
+<p><strong>RDF</strong> represents data as subject–predicate–object statements. <strong>Turtle</strong> is a readable text format for those statements. <strong>SHACL</strong>, the Shapes Constraint Language, describes what an acceptable RDF graph must contain. A validator compares a <em>data graph</em> with a separate <em>shapes graph</em> and returns a validation report with offending nodes, paths, severities, and messages. <a href="https://www.w3.org/TR/shacl/">[1]</a></p>
+<p>Think of a shape as a contract for a graph entity. A program might require one owner, a nonnegative numeric budget, and a link to the document that supplied the fact. The contract is versioned like an API schema. The model can propose facts; the validation gate decides whether their structure is publishable.</p>
+<div class="callout"><p><strong>Scope:</strong> SHACL can establish that a budget is present and typed as a number. It cannot establish that the number is true or that the source document is authoritative. Provenance checks, access control, and human review still matter.</p></div>
+</section>
+
+<section><h2>Government strategy example</h2>
+<p>Suppose a state planning team extracts programs, departments, budgets, objectives, and KPIs from approved strategy documents. A model returns “Water Access Program → owned by Water Department → budget ₹80 crore.” Before an agent uses that graph to recommend funding changes, the platform should confirm that the owner is an identified entity, the budget has the right type, and each claim points to a source document.</p>
+<figure aria-label="Knowledge graph ingestion and validation flow"><div class="flow">
+<div><b>1 · Source</b>Approved plan or circular<small>Blob / SharePoint</small></div>
+<div><b>2 · Extract</b>LLM proposes entities and links<small>Candidate RDF</small></div>
+<div><b>3 · Validate</b>SHACL tests the candidate<small>Report violations</small></div>
+<div><b>4 · Review</b>Officer checks uncertain facts<small>Accept or correct</small></div>
+<div><b>5 · Publish</b>Graph supports search and agents<small>Version + provenance</small></div>
+</div><figcaption>Quarantine invalid candidates. Keep the validation report so the extraction prompt or mapping can be improved.</figcaption></figure>
+</section>
+
+<section><h2>A tiny Turtle example</h2>
+<p>Save this contract as <code>shapes.ttl</code>. The prefix <code>ex:</code> stands for an example namespace; replace it with stable identifiers from your ontology. The shape targets every resource typed <code>ex:Program</code>. <a href="https://www.w3.org/TR/shacl/">[1]</a></p>
+<pre><code class="language-turtle">@prefix ex:  &lt;https://example.gov/strategy/&gt; .
+@prefix sh:  &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:ProgramShape a sh:NodeShape ;
+  sh:targetClass ex:Program ;
+  sh:property [
+    sh:path ex:owner ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A program needs an identified owner." ;
+  ] ;
+  sh:property [
+    sh:path ex:budgetCrore ;
+    sh:minCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 0 ;
+    sh:message "Budget must be a nonnegative decimal." ;
+  ] ;
+  sh:property [
+    sh:path ex:sourceDocument ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "Every program needs a source document." ;
+  ] .</code></pre>
+<p>Now save a candidate extraction as <code>candidate.ttl</code>:</p>
+<pre><code class="language-turtle">@prefix ex: &lt;https://example.gov/strategy/&gt; .
+
+ex:water-access-2027 a ex:Program ;
+  ex:owner ex:water-department ;
+  ex:budgetCrore "eighty" .</code></pre>
+<p>The candidate fails because <code>"eighty"</code> is not an <code>xsd:decimal</code> value and <code>ex:sourceDocument</code> is absent. A corrected candidate would use <code>"80"^^xsd:decimal</code> and an IRI for the approved source.</p>
+</section>
+
+<section><h2>Python validation gate</h2>
+<p>The RDFLib <code>pySHACL</code> package validates a data graph against a shapes graph and returns a boolean, a report graph, and human-readable report text. This code makes a failing graph a failing pipeline step. <a href="https://github.com/RDFLib/pySHACL">[2]</a></p>
+<pre><code class="language-python"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> rdflib <span class="k">import</span> Graph
+<span class="k">from</span> pyshacl <span class="k">import</span> validate
+
+data = Graph().parse(<span class="s">"candidate.ttl"</span>, format=<span class="s">"turtle"</span>)
+shapes = Graph().parse(<span class="s">"shapes.ttl"</span>, format=<span class="s">"turtle"</span>)
+
+conforms, report_graph, report_text = validate(
+    data_graph=data,
+    shacl_graph=shapes,
+    inference=<span class="s">"none"</span>,
+    abort_on_first=<span class="k">False</span>,
+)
+Path(<span class="s">"validation-report.ttl"</span>).write_text(
+    report_graph.serialize(format=<span class="s">"turtle"</span>),
+    encoding=<span class="s">"utf-8"</span>,
+)
+<span class="f">print</span>(report_text)
+<span class="k">if not</span> conforms:
+    <span class="k">raise</span> SystemExit(<span class="s">"Candidate graph rejected"</span>)
+
+<span class="c"># Only a conforming, approved candidate reaches the graph writer.</span></code></pre>
+<p>Run with <code>pip install rdflib pyshacl</code>, then <code>python validate_graph.py</code>. In a production pipeline, save the report to an audit store and pass the candidate to a reviewer when source evidence is weak or the relationship has high impact.</p>
+</section>
+
+<section><h2>Where the gate sits in Azure</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Service and responsibility</th></tr></thead><tbody>
+<tr><td>Documents</td><td>Blob Storage or SharePoint holds signed plans, circulars, and source versions. Record the exact document and page or section in the candidate graph.</td></tr>
+<tr><td>Extraction</td><td>An Azure OpenAI model called from FastAPI or an AKS job emits candidate entities and relations. Keep raw output and model version for debugging.</td></tr>
+<tr><td>Validation</td><td>A containerized Python worker runs pySHACL. Invalid candidates and reports go to a review queue; accepted candidates continue.</td></tr>
+<tr><td>Graph</td><td>Neo4j, an RDF store, or another graph sink holds approved facts. Neo4j's n10s extension supports RDF and SHACL validation on self-hosted Neo4j; Neo4j says n10s is unavailable in Aura. <a href="https://neo4j.com/labs/neosemantics/">[3]</a></td></tr>
+<tr><td>Consumption</td><td>An agent retrieves relationships and source links for StrategyOps questions. It still checks the user's authorization and the effective version of each source.</td></tr>
+</tbody></table></div>
+<p>Microsoft's Azure HorizonDB knowledge graph guide also describes a two-stage pattern: extract candidate fragments, validate or approve them, then load them into the graph. The same gate can be implemented independently of that service. <a href="https://learn.microsoft.com/en-us/azure/horizondb/graph/build-knowledge-graph-ai-pipelines">[4]</a></p>
+</section>
+
+<section><h2>Make the shape useful in production</h2>
+<ol>
+<li><strong>Version it.</strong> Keep ontology terms and shapes in Git. A shape change should trigger validation of a representative graph sample before rollout.</li>
+<li><strong>Target the right nodes.</strong> <code>sh:targetClass</code> checks typed resources. If the extractor omits <code>rdf:type ex:Program</code>, that candidate may evade this shape. Check required type and identity at the extraction boundary too.</li>
+<li><strong>Handle warnings deliberately.</strong> W3C SHACL supports <code>sh:Info</code>, <code>sh:Warning</code>, and <code>sh:Violation</code>. Decide which severities block publication in your pipeline. <a href="https://www.w3.org/TR/shacl/">[1]</a></li>
+<li><strong>Test two failure classes.</strong> Structural failures include a missing owner or invalid budget. Factual failures include a valid-looking budget copied from the wrong document. The latter needs evidence review and reconciliation with the system of record.</li>
+</ol>
+<p>For a pilot, extract 100 programs from a small approved document set. Track invalid-candidate rate, false acceptance found by reviewers, average review time, and the proportion of published relations with a valid source reference. Use failed reports to improve extraction prompts and mapping rules.</p>
+</section>
+
+<section class="sources"><h2>Primary sources</h2><ol>
+<li><a href="https://www.w3.org/TR/shacl/">W3C SHACL Recommendation</a> — shapes, constraints, severities, and validation reports.</li>
+<li><a href="https://github.com/RDFLib/pySHACL">RDFLib pySHACL</a> — Python validation API.</li>
+<li><a href="https://neo4j.com/labs/neosemantics/">Neo4j neosemantics</a> — RDF and SHACL support and availability.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/horizondb/graph/build-knowledge-graph-ai-pipelines">Microsoft Learn: Azure HorizonDB AI Pipelines knowledge graph</a> — validate-before-load pattern.</li>
+</ol><p>Checked 16 December 2026. The government scenario and Azure mapping are illustrative. SHACL 1.2 is under active development; this brief uses the established W3C SHACL Recommendation.</p></section>
+</article></main></body></html>

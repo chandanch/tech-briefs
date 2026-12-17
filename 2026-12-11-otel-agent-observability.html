@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A practical guide to instrumenting AI agents with OpenTelemetry and Microsoft OpenTelemetry Distro, then following traces in Azure Monitor.">
+<title>Trace an AI agent end to end | Tech Brief</title>
+<style>
+:root{--ink:#182d29;--green:#125f51;--muted:#425b54;--line:#c8d5ca;--wash:#e9f0e7;--paper:#f8f7f1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:30px 18px 52px}header{border-top:5px solid var(--green);border-bottom:1px solid var(--line);padding:13px 0 22px}
+.kicker{margin:0 0 9px;color:var(--green);font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.03em;margin:0 0 12px}h2{font-size:29px;margin:0 0 10px}
+.lede{font-size:19px;color:var(--muted);margin:0}.section{margin-top:32px}.note{border-left:4px solid var(--green);background:var(--wash);padding:12px 16px}
+a{color:var(--green)}figure{margin:18px 0;padding:18px;border:1px solid #bed0c2;border-radius:12px;background:var(--wash)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:14px}.step b{display:block;color:var(--green);margin-bottom:5px}
+figcaption{font-size:14px;color:var(--muted);margin-top:12px}
+pre{overflow:auto;padding:16px;background:#192e2a;color:#eff8ef;border-radius:8px;font:14px/1.55 ui-monospace,Consolas,monospace}
+li{margin:0 0 9px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--green)}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:650px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.flow{grid-template-columns:1fr}}
+@media print{pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+<header>
+<p class="kicker">Tech brief · <time datetime="2026-12-11">11 December 2026</time></p>
+<h1>Trace an AI agent end to end</h1>
+<p class="lede">When an agent gives a slow or confusing answer, follow one trace from the user request through retrieval, model calls, tools and the final response. OpenTelemetry gives those steps a shared shape; Microsoft’s OpenTelemetry Distro is one way to collect and send them.</p>
+</header>
+
+<section class="section">
+<h2>The idea in plain language</h2>
+<p>A normal application trace follows a request across services. An agent trace needs to show the extra work inside that request: which agent ran, which model it called, what tools it used, how long each step took, and where an error occurred. Without that chain, teams often see only “the request took 18 seconds” or “the answer was wrong.”</p>
+<p>OpenTelemetry (OTel) is a vendor-neutral way to create and export traces, metrics and logs. GenAI semantic conventions give AI operations common names and attributes, helping monitoring systems interpret agent activity. Microsoft’s OpenTelemetry Distro packages a supported collection and export setup for Python, Node.js and .NET, including instrumentation for several AI frameworks and Azure Monitor export.</p>
+<p class="note"><strong>The practical change:</strong> instrument once at the application boundary, then inspect an agent run as a sequence of spans. Keep sensitive prompt and response content out of production telemetry unless your privacy and retention controls explicitly permit it.</p>
+</section>
+
+<section class="section">
+<h2>Follow a permit case through the system</h2>
+<p>Imagine a city permit assistant that checks an application, retrieves the relevant policy, asks a model to draft a missing-document checklist, and calls a case-management API to save that draft. An end-to-end trace could show the whole path and let an operator locate the slow or failing step.</p>
+<figure>
+<div class="flow" role="img" aria-label="Trace flow from request through agent, retrieval, model, tool, and Azure Monitor">
+<div class="step"><b>1 · Request</b>Permit API receives case ID and request context.</div>
+<div class="step"><b>2 · Agent</b>Agent starts a trace and calls the policy search.</div>
+<div class="step"><b>3 · Model</b>Model creates a draft; record latency, token usage and outcome.</div>
+<div class="step"><b>4 · Tool + export</b>Case API saves the draft; telemetry flows to Azure Monitor.</div>
+</div>
+<figcaption>Correlate every step with a trace ID and safe operational identifiers such as service, environment and agent version.</figcaption>
+</figure>
+<p>In Application Insights, the Azure Monitor agent view can show agent runs, traces with GenAI errors, model and tool calls, and token consumption. A trace helps answer “which step failed?” Token charts help answer “which model or agent is driving usage?” Evaluation views can connect low quality results to the trace that produced them. Some of these agent and evaluation views are marked preview in current Microsoft Learn documentation, so confirm availability and support status for your Azure region and workload before depending on them.</p>
+</section>
+
+<section class="section">
+<h2>Wire up a small Node.js service</h2>
+<p>Microsoft’s current distro documentation shows a single setup call and an Azure Monitor exporter flag. Register it before importing the libraries you want instrumented. The sample below turns on Azure Monitor when an Application Insights connection string is configured and enables OpenAI Agents instrumentation.</p>
+<pre><code>import { useMicrosoftOpenTelemetry } from "@microsoft/opentelemetry";
+import { resourceFromAttributes } from "@opentelemetry/resources";
+
+useMicrosoftOpenTelemetry({
+  resource: resourceFromAttributes({
+    "service.name": "permit-assistant",
+    "service.version": "1.0.0",
+    "deployment.environment.name": process.env.APP_ENV ?? "dev",
+  }),
+  azureMonitor: {
+    enabled: Boolean(process.env.APPLICATIONINSIGHTS_CONNECTION_STRING),
+  },
+  instrumentationOptions: {
+    openaiAgents: { enabled: true },
+  },
+});
+
+// Import and start the agent application after telemetry is configured.</code></pre>
+<p>Install <code>@microsoft/opentelemetry</code> and <code>@opentelemetry/resources</code>. The current package documentation lists Node.js 22.23.4 or later for Node 22, or 24.22.1 or later for Node 24. Check the package’s current engine requirement when you adopt it. In production, supply the Application Insights connection string as a protected app setting or secret reference; never commit it to the repository.</p>
+<p class="small">This snippet demonstrates setup and export configuration. Keep the application’s existing agent framework initialization after the telemetry call, and verify which operations the chosen instrumentation captures.</p>
+</section>
+
+<section class="section">
+<h2>Where it fits in Azure</h2>
+<table>
+<thead><tr><th>Layer</th><th>Example responsibility</th></tr></thead>
+<tbody>
+<tr><td>API / agent service</td><td>Run on App Service, Container Apps or AKS. Authenticate the user and attach request, environment and agent identity.</td></tr>
+<tr><td>Agent framework + OTel</td><td>Instrument model calls, retrieval, HTTP dependencies and tool execution. Use manual spans for important business steps the auto-instrumentation cannot see.</td></tr>
+<tr><td>Azure Monitor / Application Insights</td><td>Collect and correlate telemetry; investigate traces, latency, failures and token usage. Use Azure Monitor alerts for operational thresholds.</td></tr>
+<tr><td>Security controls</td><td>Use managed identity where supported, restrict who can query monitoring data, and set retention and sampling deliberately.</td></tr>
+</tbody>
+</table>
+<p>The same OTel pipeline can also send data to another OTLP-compatible backend. That gives a team room to standardize on one instrumentation approach across Azure and other environments. Exporting to multiple backends still needs a deliberate policy for access, residency, cost and duplicate data.</p>
+</section>
+
+<section class="section">
+<h2>A useful first pilot</h2>
+<ol>
+<li><strong>Choose one workflow:</strong> for example, “check completeness of a permit application.” Add a stable case reference to trace context, but avoid putting a resident’s name, document text or other direct identifiers into span attributes.</li>
+<li><strong>Start with operational fields:</strong> request duration, model and tool duration, status, token counts where available, retry count and agent version. Keep prompt and response capture disabled in production by default.</li>
+<li><strong>Run failure drills:</strong> make policy search time out, return an invalid tool response, and simulate a model rate limit. Confirm each failure is visible in the trace and that retries do not hide the original error.</li>
+<li><strong>Connect quality to operations:</strong> review a small, authorized set of output evaluations alongside the trace. Track task completion and human correction rate, not just successful HTTP responses.</li>
+<li><strong>Set a release gate:</strong> compare latency, error rate, token use and task quality before and after changing a prompt, model or tool. Roll back when the change breaches an agreed threshold.</li>
+</ol>
+<p><strong>Keep a privacy boundary.</strong> Traces can reveal prompt text, retrieved records, tool arguments and user identifiers. Prefer metadata and redacted summaries; restrict access, sampling and retention; and test that secrets and personal data do not reach telemetry by default.</p>
+</section>
+
+<section class="section">
+<h2>When this approach is useful</h2>
+<p>Use a shared trace model when agents call multiple services or when developers and operations teams need to debug the same run. It is especially useful when evaluating agent frameworks or monitoring vendors, because OTel creates a common instrumentation layer. It does not by itself tell you whether an answer is correct, prevent unsafe tool use, or replace a domain-specific evaluation set and approval policy.</p>
+<p><strong>Enterprise example:</strong> a supplier-onboarding assistant can trace policy retrieval, document checks, model calls and the ERP update attempt. Compliance staff can see whether delay came from document storage, a model dependency or the ERP API, while a separate evaluation checks whether the required evidence was actually identified.</p>
+</section>
+
+<section class="section">
+<h2>References</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry">Microsoft OpenTelemetry Distro: supported languages, setup and instrumentation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/agents-view">Monitor AI agents with Application Insights: traces, tokens and evaluations</a></li>
+<li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/observability">Microsoft Agent Framework observability and sensitive-data guidance</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+</ul>
+<p class="small">Prepared 11 December 2026 from the linked vendor documentation. Verify package versions, preview status, framework coverage and regional availability before implementation.</p>
+</section>
+</article>
+</main>
+</body>
+</html>

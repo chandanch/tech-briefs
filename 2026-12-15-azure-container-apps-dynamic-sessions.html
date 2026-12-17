@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Azure Container Apps dynamic sessions for isolated AI and user code, with architecture, Python API example, security controls, and an enterprise pilot.">
+<title>Fast, isolated code execution with Azure Container Apps sessions | Tech Brief</title>
+<style>
+:root{color-scheme:light;--paper:#f8faf9;--ink:#1b2b31;--muted:#52666a;--teal:#146c69;--line:#d0dedd;--wash:#e9f3f0;--code:#17292f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1.04rem/1.66 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(100% - 2rem,58rem);margin:auto;padding:clamp(1.5rem,6vw,4rem) 0 5rem}
+header{border-top:.36rem solid var(--teal);border-bottom:1px solid var(--line);padding:1.3rem 0 2rem}h1,h2{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em}h1{font-size:clamp(2.5rem,7vw,4.5rem);max-width:18ch;margin:.5rem 0 1rem}h2{font-size:clamp(1.65rem,4vw,2.2rem);margin:0 0 .7rem}h3{font-size:1.08rem;margin:1.3rem 0 .4rem}
+.date{font-size:.84rem;text-transform:uppercase;letter-spacing:.08em;font-weight:750;color:var(--teal)}.lede{font-size:1.23rem;color:var(--muted);max-width:65ch}section{margin-top:2.7rem}p{margin:.45rem 0 1rem}a{color:#0d607a;text-underline-offset:.17em}a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.callout{background:var(--wash);border-left:.25rem solid var(--teal);padding:.8rem 1.1rem;border-radius:0 .45rem .45rem 0}.callout p:last-child{margin-bottom:0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.4rem 0 0}.flow div{background:#fff;border:1px solid #a9c9c3;border-radius:.6rem;padding:.85rem;line-height:1.4}.flow b{display:block;color:var(--teal);font-size:.84rem;margin-bottom:.3rem}.flow small{display:block;color:var(--muted);margin-top:.4rem}figcaption{font-size:.9rem;color:var(--muted);margin-top:.7rem}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.55rem}table{border-collapse:collapse;width:100%;min-width:36rem;font-size:.96rem}th,td{text-align:left;vertical-align:top;padding:.7rem .8rem;border-bottom:1px solid var(--line)}th{background:#e9f1ef}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e6f0ef;overflow:auto;border-radius:.6rem;padding:1.1rem 1.25rem;font-size:.86rem;line-height:1.5;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;color:#0b6870}.k{color:#a9d5ff}.s{color:#b9e4ab}.n{color:#e6b5e8}.c{color:#b3c0cb}.f{color:#f4d594}
+ol,ul{padding-left:1.35rem}li{margin:.45rem 0}.sources{border-top:1px solid var(--line);padding-top:1.4rem}.sources li{overflow-wrap:anywhere}@media(max-width:43rem){.flow{grid-template-columns:1fr}}@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
+</style></head><body><main><article>
+<a href="./index.html#all" style="display:inline-block;font:600 14px/1.5 system-ui,sans-serif;color:#075c57;text-decoration:underline;text-underline-offset:3px;margin:0 0 16px">← All tech briefs</a>
+
+<header><div class="date">Tech brief · <time datetime="2026-12-15">15 December 2026</time> · Azure / AI architecture</div><h1>Fast, isolated code execution with Azure Container Apps sessions</h1><p class="lede">When an AI agent or a user needs to run a short script, a prewarmed session pool can provide an isolated execution environment without your application starting a new pod for every request.</p></header>
+
+<section><h2>The concept</h2>
+<p>Azure Container Apps <strong>dynamic sessions</strong> are temporary sandboxes drawn from a prewarmed pool. You choose a session identifier; the pool routes repeat requests with that identifier to the same session. After an idle cooldown, the session is removed. Microsoft describes Hyper-V isolation between sessions and the host. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions">[1]</a></p>
+<p>There are two useful pool types. A <strong>code interpreter</strong> pool comes with a built-in runtime for quick code execution. A <strong>custom container</strong> pool runs your image when you need a specific Python environment, tools, or protocol. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions">[1]</a></p>
+<div class="callout"><p><strong>Design boundary:</strong> the built-in interpreter's individual code execution is capped at <strong>220 seconds</strong>. A one-hour training or data-generation job needs a separate job or workload design. The session is ephemeral, so store durable outputs outside it. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-code-interpreter">[2]</a></p></div>
+</section>
+
+<section><h2>A practical enterprise use case</h2>
+<p>Consider a strategy planning platform. An analyst asks an assistant to calculate the variance between actual and target KPIs from an approved CSV export and return a chart. The agent creates a short Python script. The application checks the analyst's permission, uploads only the relevant data, executes the script in a session, scans and stores the chart in a controlled artifact store, then presents it with the calculation and source version.</p>
+<figure aria-label="Architecture from user to isolated session"><div class="flow">
+<div><b>1 · Analyst</b>Requests a KPI calculation<small>Entra ID sign-in</small></div>
+<div><b>2 · App API</b>Checks project scope and code policy<small>FastAPI on AKS/ACA</small></div>
+<div><b>3 · Session pool</b>Runs Python in an isolated session<small>Private data subset; no egress</small></div>
+<div><b>4 · Artifact</b>Stores chart and execution record<small>Blob + Postgres + logs</small></div>
+</div><figcaption>Use a server-owned session ID tied to the authenticated project and conversation. Do not let a client select another user's session. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></figcaption></figure>
+</section>
+
+<section><h2>Where it fits in an Azure architecture</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Responsibility</th><th>Implementation note</th></tr></thead><tbody>
+<tr><td>API Management + FastAPI</td><td>Authenticate, authorize, rate-limit, and validate the execution request.</td><td>The API, not the end user, calls the session pool.</td></tr>
+<tr><td>Azure Container Apps session pool</td><td>Provide a ready, isolated runtime.</td><td>Set max sessions, idle cooldown, and egress policy; choose code interpreter or custom image.</td></tr>
+<tr><td>Microsoft Entra ID</td><td>Authorize the application identity for the pool.</td><td>Grant <code>Azure ContainerApps Session Executor</code> at the pool; request a token for <code>https://dynamicsessions.io/.default</code>. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></td></tr>
+<tr><td>Azure Blob Storage + PostgreSQL</td><td>Persist approved inputs, resulting files, and execution metadata.</td><td>Keep the session's temporary filesystem out of the system of record.</td></tr>
+<tr><td>Azure Monitor / Log Analytics</td><td>Record execution status, latency, and capacity.</td><td>Do not place secrets or sensitive CSV content in logs. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></td></tr>
+</tbody></table></div>
+</section>
+
+<section><h2>Python: execute a short script</h2>
+<p>Create a Python code interpreter pool first and obtain its management endpoint. The example uses the current documented code-execution request shape and API version <code>2025-10-02-preview</code>. Set <code>SESSION_POOL_ENDPOINT</code> to the endpoint returned for your pool. The service identity must have the Session Executor role. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-code-interpreter">[2]</a> <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></p>
+<pre><code class="language-python"><span class="k">import</span> os
+<span class="k">import</span> uuid
+<span class="k">import</span> requests
+<span class="k">from</span> azure.identity <span class="k">import</span> DefaultAzureCredential
+
+endpoint = os.environ[<span class="s">"SESSION_POOL_ENDPOINT"</span>].rstrip(<span class="s">"/"</span>)
+token = DefaultAzureCredential().get_token(
+    <span class="s">"https://dynamicsessions.io/.default"</span>
+).token
+
+<span class="c"># Generate and store this mapping on your server, after authorizing the user.</span>
+session_id = uuid.uuid4().hex
+code = <span class="s">"actual = 84\ntarget = 100\nprint((actual - target) / target * 100)"</span>
+
+response = requests.post(
+    f<span class="s">"{endpoint}/executions"</span>,
+    params={
+        <span class="s">"api-version"</span>: <span class="s">"2025-10-02-preview"</span>,
+        <span class="s">"identifier"</span>: session_id,
+    },
+    headers={<span class="s">"Authorization"</span>: f<span class="s">"Bearer {token}"</span>},
+    json={<span class="s">"properties"</span>: {
+        <span class="s">"codeInputType"</span>: <span class="s">"inline"</span>,
+        <span class="s">"executionType"</span>: <span class="s">"synchronous"</span>,
+        <span class="s">"code"</span>: code,
+    }},
+    timeout=<span class="n">230</span>,
+)
+response.raise_for_status()
+<span class="f">print</span>(response.json())
+</code></pre>
+<p>Keep the same server-owned <code>session_id</code> for subsequent calls in one authorized conversation. To start fresh or clear files, create a new identifier; a reused identifier retains access to that session's state until it expires. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></p>
+</section>
+
+<section><h2>Security and lifecycle decisions</h2>
+<ol>
+<li><strong>Keep pool tokens on the server.</strong> A valid token can access sessions in the pool. End users must never receive it. The application must also bind each session ID to its authenticated user, tenant, and project. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></li>
+<li><strong>Assume code can read its container.</strong> All files and environment variables inside a session are accessible to code in that session. Supply only the needed data subset, omit secrets, and leave outbound network access disabled unless a use case requires it. <a href="https://learn.microsoft.com/en-us/azure/container-apps/session-pool">[4]</a></li>
+<li><strong>Watch identity inside custom sessions.</strong> Managed identity access for a custom session is disabled by default; enabling it lets untrusted code obtain tokens for the pool's identity. Keep that capability off for user or model-generated code. <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">[3]</a></li>
+<li><strong>Bound work explicitly.</strong> Set pool concurrency and cooldown, application request size and timeouts, and a retry policy. Treat a lost or expired session as normal: restart the calculation from durable inputs rather than assuming temporary files survive.</li>
+</ol>
+</section>
+
+<section><h2>How to evaluate sessions for an enterprise AI platform</h2>
+<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Suggested fit</th></tr></thead><tbody>
+<tr><td>Quick user or agent Python calculations</td><td>Start with a built-in code interpreter pool.</td></tr>
+<tr><td>LibreOffice, system packages, or exact Python dependencies</td><td>Build a minimal custom container pool with a pinned image and ready-session capacity.</td></tr>
+<tr><td>Long-running training or 1-hour execution</td><td>Use an orchestrated job or dedicated worker with durable state and cancellation; the built-in interpreter execution limit is 220 seconds.</td></tr>
+<tr><td>Strict multi-tenant isolation</td><td>Verify session ID mapping, egress, input handling, and deletion with adversarial tests before broad rollout.</td></tr>
+</tbody></table></div>
+<p>For a pilot, measure p95 time to first execution, concurrent-session saturation, failed or expired-session rate, cost per execution, and whether any cross-project session access is possible. Compare these against the existing process-per-request executor using the same workload and data size.</p>
+</section>
+
+<section class="sources"><h2>Primary sources</h2><ol>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions">Microsoft Learn: Dynamic sessions overview</a> — pool model, isolation, and pool types.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-code-interpreter">Microsoft Learn: Code interpreter sessions</a> — execution API, timeout, and files.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">Microsoft Learn: Use dynamic sessions</a> — authentication, identifiers, and security.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/session-pool">Microsoft Learn: Configure session pools</a> — capacity, cooldown, egress, and custom images.</li>
+</ol><p>Checked 15 December 2026. The strategy planning scenario and platform recommendations are illustrative. The Python snippet was syntax checked, but requires an Azure pool and authorized identity to run.</p></section>
+</article></main></body></html>
