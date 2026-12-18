@@ -1,6 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 460" fill="none">
   <defs>
     <style>
+      /* Match the host page's color scheme, including a manual theme change. */
+      @media (prefers-color-scheme:dark) {
+        #silver stop:first-child {stop-color:#27494b}
+        #silver stop:last-child {stop-color:#142d32}
+        #unit path:nth-child(2) {fill:#0c282c;stroke:#386665}
+        #unit path:nth-child(3) {stroke:#518e8b}
+        #unit path:last-child {stroke:#3c7876}
+        #symbols {stroke:#79f0da}
+        #circuit {stroke:#437c79}
+        #circuit .signal {stroke:#87ffe9}
+        #halo stop:first-child {stop-opacity:.22}
+      }
       @media (prefers-reduced-motion:no-preference) {
         #cap {animation:lift 4.6s ease-out}
         #glass {animation:float 4.6s ease-out}
@@ -44,7 +56,7 @@
   </defs>
   <ellipse cx="308" cy="230" rx="288" ry="216" fill="url(#halo)"/>
   <g mask="url(#mist)"><rect width="600" height="460" fill="url(#mesh)"/></g>
-  <g stroke="#8ac9c2" stroke-width="1.2" stroke-linejoin="round">
+  <g id="circuit" stroke="#8ac9c2" stroke-width="1.2" stroke-linejoin="round">
     <path stroke-dasharray="4 5" d="m48 225 236-130q16-9 32 0l234 129M103 343l181 100q16 8 32 0l190-104M300 39v82M153 167v107m294-107v107M300 359v62"/>
     <path d="M60 252l48-26q9-5 17 0l54 29m245-27 36-20q8-4 17 0l58 32M200 386l47-26m146 26-46-26M56 123l43-23q10-6 19 0l55 30q6 4 12 0l64-35M514 102l39 22"/>
     <path d="M129 333l73 40M424 370l62-34M196 120l-6-4q-9-5-1-10l46-26M407 128l17-9q9-5 0-10l-47-27" stroke-width="1.6"/>
@@ -85,7 +97,7 @@
     </g>
     <path d="M-6-27C-1-10 6-5 28 1 7 6 0 12-6 30-11 12-19 6-40 1-19-4-11-10-6-27ZM27-32C30-24 33-21 43-19 33-16 30-14 27-6 24-14 21-16 11-19 21-21 24-24 27-32Z" fill="#f4fffd"/>
   </g></g>
-  <g stroke="#07877e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="symbols" stroke="#07877e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(99 138)"><use xlink:href="#unit" stroke="none"/><path d="m-11-10-11 9 11 8m22-17 11 9-11 8M5-15-5 11"/></g>
     <g transform="translate(496 111)"><use xlink:href="#unit" stroke="none"/><path d="M-14 1-4-9H3L14 1M-10 6h20"/><circle r="5" cy="-11"/><circle r="5" cx="-15" cy="6"/><circle r="5" cx="15" cy="6"/></g>
     <g transform="translate(103 315)"><use xlink:href="#unit" stroke="none"/><ellipse cy="-11" rx="15" ry="5.5"/><path d="M-15-11V7c0 8 30 8 30 0v-18M-15-2c0 8 30 8 30 0"/></g>

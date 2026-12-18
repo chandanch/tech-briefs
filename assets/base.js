@@ -1,6 +1,8 @@
 "use strict";
 const BriefUI = (() => {
   const paths = {
+    moon:'M20.8 14.2A9.1 9.1 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z',
+    sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41',
     search:'M20.8 20.8 16 16M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
     bookmark:'M5.25 4.5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v17L12 17l-6.75 4.5Z',
     left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',up:'M12 20V4m-7 7 7-7 7 7',
@@ -26,6 +28,41 @@ const BriefUI = (() => {
     return svg;
   }
   document.querySelectorAll('[data-icon]').forEach(node => node.prepend(icon(node.dataset.icon)));
+
+  const themeKey = 'tech-briefs.theme';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const theme = document.createElement('button');
+  theme.type = 'button';
+  theme.className = 'tb-icon-button tb-theme';
+  theme.append(icon('moon'),icon('sun'));
+  document.querySelector('.tb-bar .tb-tools').append(theme);
+  const tint = document.querySelector('meta[name="theme-color"]') || document.createElement('meta');
+  tint.name = 'theme-color';
+  if (!tint.isConnected) document.head.append(tint);
+
+  let preference;
+  function applyTheme() {
+    const dark = preference ? preference === 'dark' : system.matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    tint.content = dark ? '#101618' : '#ffffff';
+    theme.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    theme.setAttribute('aria-label',theme.title);
+  }
+  function syncTheme() {
+    try {
+      const value = localStorage.getItem(themeKey);
+      preference = value === 'dark' || value === 'light' ? value : null;
+    } catch { /* Keep the in-memory choice when browser storage is disabled. */ }
+    applyTheme();
+  }
+  syncTheme();
+  system.addEventListener('change',applyTheme);
+  theme.addEventListener('click',() => {
+    preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    try { localStorage.setItem(themeKey,preference); }
+    catch { notify('Browser storage is off. This theme applies to this page only.'); }
+  });
 
   const key = 'tech-briefs.saved.v1';
   function loadSaved() {
@@ -86,10 +123,11 @@ const BriefUI = (() => {
     setTimeout(() => button.classList.remove('popped'),350);
   });
   window.addEventListener('storage',event => {
+    if (!event.key || event.key === themeKey) syncTheme();
     if (!event.key || event.key === key) {saved = loadSaved(); refresh();}
   });
   window.addEventListener('pageshow',event => {
-    if(event.persisted) {saved = loadSaved(); refresh();}
+    if(event.persisted) {syncTheme(); saved = loadSaved(); refresh();}
   });
   refresh();
   return {icon, bookmark, isSaved:file => saved.has(file)};

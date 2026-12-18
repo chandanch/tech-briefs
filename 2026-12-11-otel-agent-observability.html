@@ -24,10 +24,11 @@ li{margin:0 0 9px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{
 </style>
 
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/reader.css">
-<script defer src="assets/base.js"></script>
-<script defer src="assets/reader.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
 </head>
 <body>
 <div class="tb-bar" role="banner" id="reader-bar">

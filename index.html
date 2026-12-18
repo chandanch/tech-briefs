@@ -8,9 +8,10 @@
   <title>Tech Briefs · Daily reads on AI, cloud and software architecture</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/dm-sans-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/base.css">
-  <link rel="stylesheet" href="assets/home.css?v=4b4ac1e">
-  <script defer src="assets/base.js"></script>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  <link rel="stylesheet" href="assets/base.css?v=theme1">
+  <link rel="stylesheet" href="assets/home.css?v=theme1">
+  <script defer src="assets/base.js?v=theme1"></script>
   <script defer src="assets/home.js"></script>
 </head>
 <body>
@@ -35,7 +36,7 @@
       <div class="tb-shell spotlight">
         <div id="feature" aria-live="polite"><p class="loading">Loading the latest brief…</p></div>
         <div class="stage" aria-hidden="true">
-          <img src="assets/layers.svg" width="600" height="460" alt="" fetchpriority="high">
+          <img src="assets/layers.svg?v=theme1" width="600" height="460" alt="" fetchpriority="high">
         </div>
       </div>
     </section>

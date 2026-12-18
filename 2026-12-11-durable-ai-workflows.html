@@ -10,10 +10,11 @@
   </style>
 
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/reader.css">
-<script defer src="assets/base.js"></script>
-<script defer src="assets/reader.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
 </head>
 <body>
 <div class="tb-bar" role="banner" id="reader-bar">
@@ -39,28 +40,28 @@
 
   <section style="margin-top:30px;" aria-labelledby="problem">
     <h2 id="problem" style="margin:0 0 9px;font:bold 29px/1.2 Georgia,serif;">What makes a workflow durable?</h2>
-    <p>A permit application might sit in a review queue for days. A durable workflow records where it left off, so it can resume after a restart or when an officer sends a decision. The model drafts the missing-document checklist. The workflow records the draft version, waits for review, and controls when a notice can be queued. <a style="color:#125f51;" href="https://docs.temporal.io/durable-execution">Temporal’s durable execution guide</a></p>
-    <figure style="margin:20px 0;padding:15px 17px;border:1px solid #bed0c2;border-radius:10px;background:#e9f0e7;">
+    <p>A permit application might sit in a review queue for days. A durable workflow records where it left off, so it can resume after a restart or when an officer sends a decision. The model drafts the missing-document checklist. The workflow records the draft version, waits for review, and controls when a notice can be queued. <a style="color:var(--tb-dark,#125f51);" href="https://docs.temporal.io/durable-execution">Temporal’s durable execution guide</a></p>
+    <figure style="margin:20px 0;padding:15px 17px;border:1px solid var(--tb-edge,#bed0c2);border-radius:10px;background:var(--tb-wash,#e9f0e7);">
       <ol style="margin:0;padding-left:13px;list-style:none;border-left:3px solid #739f8e;">
         <li style="margin:0 0 10px;"><strong>Application received</strong><br>Save the case ID and document references.</li>
         <li style="margin:0 0 10px;"><strong>Draft checklist saved</strong><br>Store the model’s draft as a specific revision.</li>
         <li style="margin:0 0 10px;"><strong>Officer reviews that revision</strong><br>Wait for a decision or escalate when the review deadline passes.</li>
         <li><strong>Approved notice queued</strong><br>Use one stable ID for the notice and all its delivery attempts.</li>
       </ol>
-      <figcaption style="margin-top:12px;color:#3c594f;font-size:14px;">Each stage leaves a record the workflow can pick up after a restart.</figcaption>
+      <figcaption style="margin-top:12px;color:var(--tb-soft,#3c594f);font-size:14px;">Each stage leaves a record the workflow can pick up after a restart.</figcaption>
     </figure>
   </section>
 
   <section style="margin-top:30px;" aria-labelledby="failure">
     <h2 id="failure" style="margin:0 0 9px;font:bold 29px/1.2 Georgia,serif;">What if the sender loses its connection?</h2>
-    <p>Suppose an email service accepts a notice, then the connection drops before your app gets the receipt. A retry with a brand-new request ID can send a duplicate. With a provider that supports idempotency, retry using the same key for the same payload and within the provider’s deduplication window. If delivery is still uncertain, reconcile the provider’s records or route the case to an operator. <a style="color:#125f51;" href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS guide to safe retries</a></p>
-    <p style="border-left:4px solid #125f51;background:#e9f0e7;padding:10px 14px;"><strong>Two places to handle repeats.</strong> A unique database key keeps repeated approvals from creating duplicate queue entries. A delivery key helps the external provider recognize repeated send attempts for that entry.</p>
+    <p>Suppose an email service accepts a notice, then the connection drops before your app gets the receipt. A retry with a brand-new request ID can send a duplicate. With a provider that supports idempotency, retry using the same key for the same payload and within the provider’s deduplication window. If delivery is still uncertain, reconcile the provider’s records or route the case to an operator. <a style="color:var(--tb-dark,#125f51);" href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS guide to safe retries</a></p>
+    <p style="border-left:4px solid var(--tb-dark,#125f51);background:var(--tb-wash,#e9f0e7);padding:10px 14px;"><strong>Two places to handle repeats.</strong> A unique database key keeps repeated approvals from creating duplicate queue entries. A delivery key helps the external provider recognize repeated send attempts for that entry.</p>
   </section>
 
   <section style="margin-top:30px;" aria-labelledby="code">
     <h2 id="code" style="margin:0 0 9px;font:bold 29px/1.2 Georgia,serif;">Try the approval step in Python</h2>
     <p>This runnable SQLite example starts with an approved revision and stores the notice in an <em>outbox</em>, a database table a separate sender can work through. The enqueue statement checks the current revision and approval and inserts the pending notice in the same transaction. Run it with Python 3.</p>
-    <pre tabindex="0" aria-label="Python example for a retryable approval step" style="margin:0;padding:16px;background:#192e2a;color:#eff8ef;border-radius:8px;overflow:auto;font:14px/1.55 monospace;"><code>import sqlite3
+    <pre tabindex="0" aria-label="Python example for a retryable approval step" style="margin:0;padding:16px;background:var(--code,#192e2a);color:#eff8ef;border-radius:8px;overflow:auto;font:14px/1.55 monospace;"><code>import sqlite3
 
 def queue_approved_notice(db, case_id, revision):
     with db:
@@ -110,7 +111,7 @@ for row in db.execute("SELECT case_id, revision, kind FROM outbox"):
       <li style="margin-bottom:8px;"><strong>Put the officer in the loop.</strong> Require an authorized officer to approve a specific draft revision. Store the officer’s ID, decision time, and revision in the audit record. Send the officer a reminder or escalate when review is overdue.</li>
       <li><strong>Rehearse failure before live delivery.</strong> Restart the worker during review, replay the same approval, approve a superseded revision, and simulate losing the send receipt. Check that the correct case resumes and each expected notice produces one outbox entry.</li>
     </ol>
-    <p><strong>On Azure.</strong> Use Durable Functions to coordinate the review. Call the model and database from activity functions. After authenticating the officer and persisting the decision, let the review API raise an external event to wake the workflow. Pass document references through the workflow and keep application files in restricted storage. <a style="color:#125f51;" href="https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview">Durable Functions overview</a> · <a style="color:#125f51;" href="https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-external-events">External events guide</a></p>
+    <p><strong>On Azure.</strong> Use Durable Functions to coordinate the review. Call the model and database from activity functions. After authenticating the officer and persisting the decision, let the review API raise an external event to wake the workflow. Pass document references through the workflow and keep application files in restricted storage. <a style="color:var(--tb-dark,#125f51);" href="https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview">Durable Functions overview</a> · <a style="color:var(--tb-dark,#125f51);" href="https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-external-events">External events guide</a></p>
     <p>In an enterprise, the same pattern works for supplier onboarding. The model drafts a missing-document request, a compliance analyst approves it, and the workflow tracks which request was sent.</p>
   </section>
 </article>

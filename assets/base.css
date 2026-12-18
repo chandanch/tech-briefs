@@ -1,10 +1,24 @@
 @font-face{font-family:"DM Sans";src:url(dm-sans-400.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(dm-sans-700.woff) format("woff");font-weight:700;font-display:swap}
 :root {
+  color-scheme:light;
   --tb-ink:#152728; --tb-soft:#526364; --tb-faint:#627273;
   --tb-line:#dce6e4; --tb-teal:#007b74; --tb-dark:#006b66; --tb-mist:#e5f6f3;
+  --tb-page:#fff; --tb-panel:#fff; --tb-band:#f6f9f8; --tb-wash:#eef8f6;
+  --tb-bar:rgba(255,255,255,.96); --tb-edge:#cddbd8; --tb-on-teal:white;
   --tb-sans:"DM Sans",system-ui,sans-serif; --tb-offset:77px;
   scroll-padding-top:calc(var(--tb-offset) + 15px);
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme:dark;
+    --tb-page:#101618; --tb-panel:#1a2326; --tb-band:#141c1e; --tb-bar:rgba(16,22,24,.96);
+    --tb-ink:#eaf1f0; --tb-soft:#b7c6c6; --tb-faint:#a2b4b5;
+    --tb-line:#303f42; --tb-edge:#465a5c; --tb-on-teal:#082724;
+    --tb-teal:#54d6c1; --tb-dark:#78e3d1; --tb-mist:#193d3a; --tb-wash:#162e2e;
+    background:var(--tb-page);
+  }
+  :root[data-theme="dark"] .tb-brand img {filter:brightness(1.6)}
 }
 * {box-sizing:border-box}
 .tb-bar, .tb-footer, .tb-tools, .tb-save, #tb-toast {
@@ -12,7 +26,7 @@
 }
 .tb-shell {width:min(1160px,90%);margin-inline:auto}
 .tb-bar {
-  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  background:var(--tb-bar);backdrop-filter:blur(14px);
   position:sticky;top:0;z-index:20;border:0;border-bottom:1px solid var(--tb-line);padding:0;margin:0;
 }
 .tb-bar .tb-shell, .tb-footer .tb-shell,.tb-brand,.tb-tools,.tb-saved,.tb-save,.tb-icon-button,.tb-footer a{
@@ -30,18 +44,24 @@
 .tb-icon-button {width:40px;height:40px;border-radius:50%;flex:none}
 .tb-icon {display:inline-block;flex:none;width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .tb-icon-button:hover,.tb-save:hover {background:var(--tb-mist);color:var(--tb-dark)}
+.tb-tools .tb-theme {position:relative;background:var(--tb-band);border:1px solid var(--tb-line)}
+.tb-theme .tb-icon {position:absolute;inset:0;margin:auto;transition:transform .25s ease,opacity .18s ease}
+.tb-theme .tb-icon:last-child {opacity:0;transform:rotate(-55deg) scale(.55)}
+[data-theme=dark] .tb-theme .tb-icon:first-child {opacity:0;transform:rotate(55deg) scale(.55)}
+[data-theme=dark] .tb-theme .tb-icon:last-child {opacity:1;transform:none;color:var(--tb-dark)}
+.tb-tools .tb-theme:hover {border-color:var(--tb-teal);background:var(--tb-mist)}
 .tb-save {border-radius:9px;padding:0 13px;min-height:46px}
 [data-save][aria-pressed="true"],.tb-tools a:hover,.tb-footer a:hover,.tb-tools .tb-saved.active {color:var(--tb-teal)}
 [data-save][aria-pressed="true"] .tb-icon,.tb-saved.active .tb-icon{fill:currentColor}
 :focus-visible{outline:3px solid var(--tb-teal);outline-offset:5px}
 #tb-toast {
   position:fixed;bottom:26px;left:50%;z-index:50;max-width:92%;width:max-content;
-  padding:12px 20px;border-radius:10px;background:var(--tb-ink);color:#fff;
+  padding:12px 20px;border-radius:10px;background:var(--tb-ink);color:var(--tb-page);
   box-shadow:0 7px 30px #10282126;opacity:0;transform:translate(-50%,10px);
   transition:opacity .2s,transform .2s;pointer-events:none;
 }
 #tb-toast.show {opacity:1;transform:translate(-50%,0)}
-.tb-footer{border-top:1px solid var(--tb-line);padding-block:30px;color:var(--tb-soft);background:#fff}
+.tb-footer{border-top:1px solid var(--tb-line);padding-block:30px;color:var(--tb-soft);background:var(--tb-page)}
 .tb-footer .tb-shell{gap:26px}
 .tb-footer .tb-brand{font-size:18px;margin-right:auto}
 .tb-footer .tb-icon{width:17px;height:17px}
@@ -53,6 +73,17 @@
   .tb-tools{gap:12px}
   .tb-footer .tb-shell{flex-wrap:wrap;gap:16px;font-size:14px}
   .tb-footer .tb-brand{font-size:16px}
+}
+@media(max-width:420px){
+  .tb-bar .tb-shell .tb-tools{gap:4px}
+  .tb-tools .divider{display:none}
+  .tb-bar .tb-brand{font-size:19px;gap:6px}
+  .tb-bar .tb-tools .tb-return{white-space:nowrap}
+}
+@media(max-width:360px){
+  .tb-bar .tb-brand{font-size:17px}
+  .tb-bar .tb-brand img{width:23px;height:23px}
+  .tb-tools .tb-return .tb-icon{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
