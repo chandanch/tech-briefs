@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "Turn an existing API into a governed MCP tool",
+    "category": "Azure architecture",
+    "summary": "Expose a selected REST operation to AI assistants through Azure API Management with clear identity, policy, and monitoring boundaries.",
+    "takeaway": "Start with one read-only tool, validate the client at the gateway, and enforce record-level access in the backing API.",
+    "href": "2026-12-18-governed-mcp-tools-azure-apim.html",
+    "minutes": 6
+  },
+  {
     "date": "2026-12-17",
     "title": "Put a token-aware gate in front of your AI models",
     "category": "Azure AI architecture",

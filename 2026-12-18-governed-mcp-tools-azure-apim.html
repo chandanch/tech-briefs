@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Expose a carefully selected government REST operation as an MCP tool with Azure API Management, Entra ID, monitoring, and a safe rollout plan.">
+<title>Turn an existing API into a governed MCP tool | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script defer src="assets/base.js"></script>
+<script defer src="assets/reader.js"></script>
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#152728;--muted:#526364;--line:#dce6e4;--wash:#eef8f6;--code:#122a2b}
+body{background:var(--paper);color:var(--ink);font:17px/1.73 var(--tb-sans,system-ui,sans-serif)}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}
+header{border-bottom:1px solid var(--line);padding-bottom:30px}
+.date{font-size:13px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:#006b66}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(34px,4.6vw,55px);letter-spacing:-.05em;margin:16px 0 18px}h2{font-size:clamp(24px,2.45vw,32px);letter-spacing:-.035em;margin:0 0 12px}h3{font-size:19px;margin:22px 0 8px}
+.lede{font-size:clamp(18px,1.66vw,21px);line-height:1.55;color:var(--muted);margin:0}
+section{margin-top:42px}p{margin:8px 0 16px}a{color:#006b66;text-underline-offset:3px}
+.callout{background:var(--wash);border-left:4px solid #007b74;border-radius:0 10px 10px 0;padding:15px 19px;margin:22px 0}.callout p:last-child{margin-bottom:0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}.flow div{background:#f7faf9;border:1px solid #c8dfdb;border-radius:12px;padding:15px;min-width:0}.flow b{display:block;color:#006b66;font-size:14px;margin-bottom:8px}.flow span{display:block;line-height:1.42}.flow small{display:block;color:var(--muted);font-size:13px;margin-top:8px;line-height:1.35}figcaption{font-size:14px;color:var(--muted);margin-top:11px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;min-width:530px;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:12px 14px}th{background:var(--wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f4f0;border-radius:12px;padding:17px 19px;overflow:auto;font-size:14px;line-height:1.55;tab-size:2}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;background:var(--wash);color:#006b66;padding:1px 3px;border-radius:3px}.k{color:#8bd9ca}.s{color:#c8eaa5}.n{color:#f1cb99}.c{color:#a4b9b4}.f{color:#c4d8ff}
+ol,ul{padding-left:24px}li{margin:9px 0}.sources{border-top:1px solid var(--line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:680px){.flow{grid-template-columns:1fr 1fr}main{padding-top:30px}}
+@media(max-width:420px){.flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.flow>div{transition:transform .18s ease,box-shadow .18s ease}.flow>div:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0c393014}}
+@media print{body{background:#fff}main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools">
+      <a class="tb-return" href="./index.html#all" data-icon="left">All topics</a>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+<header>
+  <div class="date">Tech brief · <time datetime="2026-12-18">18 December 2026</time> · Azure architecture / agent tools · 6 min read</div>
+  <h1>Turn an existing API into a governed MCP tool</h1>
+  <p class="lede">Azure API Management can expose selected operations from a REST API as tools for an AI assistant. The useful design choice is deciding which operation deserves that access and who may call it.</p>
+</header>
+
+<section><h2>The idea in plain language</h2>
+<p>Most enterprises already have APIs for case status, inventory, payments, or policy lookup. An assistant needs a standard way to discover and call such capabilities. Model Context Protocol (MCP) gives a client a <code>tools/list</code> method to discover named tools with input schemas, and a <code>tools/call</code> method to invoke them. <a href="#source-1">[1]</a></p>
+<p>Azure API Management (APIM) can present one or more operations of an API it manages as a remote MCP server. You select the operations. APIM publishes the MCP endpoint and routes tool calls to the backing REST API. You can attach gateway policies for authentication, rate limits, and telemetry. This is useful when an organization wants to make an established API available to several agent clients without building a separate MCP adapter for each operation. <a href="#source-2">[2]</a></p>
+<div class="callout"><p><strong>Key takeaway:</strong> Start with a small, read-only tool that returns a minimal, authorized result. Govern the MCP endpoint and keep business authorization in the backing service.</p></div>
+</section>
+
+<section><h2>A public-service example</h2>
+<p>A city already offers <code>GET /service-requests/{reference}</code> for its contact center. A resident-service assistant could call a narrower <code>get_request_status</code> tool to answer “Has my streetlight repair been assigned?” The tool response might contain a status, an expected update date, and a public-facing explanation. The example reference <code>SR-1042</code> below is fictitious.</p>
+<p>The assistant should never get an unrestricted case record. The API should check the signed-in caller's access to that request and omit staff notes, addresses, and personal data that are unnecessary for the answer. APIM can validate an incoming Microsoft Entra token; the service still needs to enforce record-level access. <a href="#source-3">[3]</a></p>
+<figure aria-label="Service request assistant architecture">
+<div class="flow">
+  <div><b>1 · Ask</b><span>Resident-service assistant</span><small>Identifies the caller and chooses a tool</small></div>
+  <div><b>2 · Govern</b><span>APIM MCP endpoint</span><small>Validates token, limits traffic, records correlation</small></div>
+  <div><b>3 · Authorize</b><span>Service request API</span><small>Checks access and returns safe fields</small></div>
+  <div><b>4 · Answer</b><span>Assistant cites status</span><small>Shows the result and update time</small></div>
+</div>
+<figcaption>The tool is an interface to an existing service. It does not replace the service's ownership of data and authorization.</figcaption>
+</figure>
+</section>
+
+<section><h2>What the tool contract looks like</h2>
+<p>A good tool has a narrow name, a clear description, and constrained inputs. The following OpenAPI 3.0 fragment describes an illustrative read-only REST operation. APIM can import OpenAPI APIs, then an administrator can select this operation when creating the MCP server. The operation ID should stay stable across imports because APIM uses it to match operations. <a href="#source-4">[4]</a></p>
+<pre><code class="language-yaml"><span class="k">openapi</span>: <span class="s">3.0.3</span>
+<span class="k">info</span>:
+  <span class="k">title</span>: <span class="s">Public service requests</span>
+  <span class="k">version</span>: <span class="s">1.0.0</span>
+<span class="k">paths</span>:
+  <span class="k">/service-requests/{reference}/status</span>:
+    <span class="k">get</span>:
+      <span class="k">operationId</span>: <span class="s">get_request_status</span>
+      <span class="k">summary</span>: <span class="s">Get the public status of one service request</span>
+      <span class="k">description</span>: <span class="s">Returns status only for a request the caller may view.</span>
+      <span class="k">parameters</span>:
+        - <span class="k">name</span>: <span class="s">reference</span>
+          <span class="k">in</span>: <span class="s">path</span>
+          <span class="k">required</span>: <span class="n">true</span>
+          <span class="k">schema</span>:
+            <span class="k">type</span>: <span class="s">string</span>
+            <span class="k">pattern</span>: <span class="s">'^SR-[0-9]{1,8}$'</span>
+      <span class="k">responses</span>:
+        <span class="s">'200'</span>:
+          <span class="k">description</span>: <span class="s">Authorized public status</span></code></pre>
+<p>This is a contract sketch, not a complete deployable API definition. Add a server URL, response schema, error responses, and your service's authentication rules before importing. APIM does not treat imported OpenAPI security definitions as gateway enforcement, so configure access policies explicitly. <a href="#source-4">[4]</a></p>
+<p>After discovery, an MCP client could issue the following protocol message. The message is illustrative; your client handles the transport and authentication headers. <a href="#source-1">[1]</a></p>
+<pre><code class="language-json">{
+  <span class="k">"jsonrpc"</span>: <span class="s">"2.0"</span>,
+  <span class="k">"id"</span>: <span class="n">7</span>,
+  <span class="k">"method"</span>: <span class="s">"tools/call"</span>,
+  <span class="k">"params"</span>: {
+    <span class="k">"name"</span>: <span class="s">"get_request_status"</span>,
+    <span class="k">"arguments"</span>: {<span class="k">"reference"</span>: <span class="s">"SR-1042"</span>}
+  }
+}</code></pre>
+</section>
+
+<section><h2>Build it in Azure</h2>
+<ol>
+<li><strong>Shape the API.</strong> Add a dedicated status operation to the existing service, deployed in App Service, Azure Functions, or another HTTP host. Return only public-facing fields. Require caller identity and test record-level authorization in the service.</li>
+<li><strong>Import and select.</strong> Import the OpenAPI 3.0 definition into APIM. In the portal, choose <em>MCP Servers → Create MCP server → Expose an API as an MCP server</em>. Select only <code>get_request_status</code>, then associate a suitable APIM product if subscriptions are part of your access model. <a href="#source-2">[2]</a></li>
+<li><strong>Secure both hops.</strong> Validate the assistant client's Entra token at the MCP endpoint. Decide whether the backend needs a delegated user token or a separate service credential. Microsoft's guidance describes both incoming token validation and outbound credential handling. Do not assume the backend receives a token in the form it needs. <a href="#source-3">[3]</a></li>
+<li><strong>Apply gateway policy.</strong> Add a per-client rate limit and a correlation identifier. Keep the policy small. APIM's MCP policy applies to every tool exposed by that MCP server, so split tools into separate servers when they need different gateway rules. <a href="#source-2">[2]</a></li>
+<li><strong>Test and observe.</strong> Use an MCP client or Inspector to list tools and call the sample with an authorized test identity, a denied identity, and a nonexistent reference. Send gateway telemetry to Azure Monitor or Application Insights and trace the request into the backend. <a href="#source-5">[5]</a></li>
+</ol>
+<p>Here is the core of an illustrative MCP-server inbound policy. Replace the tenant and application IDs, then add the backend and outbound sections required by your APIM policy setup. The app ID restriction is one gateway check; the service still checks the requested record. <a href="#source-3">[3]</a></p>
+<pre><code class="language-xml"><span class="c">&lt;!-- Place inside the MCP server's policies element. --&gt;</span>
+<span class="f">&lt;inbound&gt;</span>
+  <span class="f">&lt;base /&gt;</span>
+  <span class="f">&lt;validate-azure-ad-token</span>
+    <span class="k">tenant-id</span>=<span class="s">"YOUR-TENANT-ID"</span>
+    <span class="k">header-name</span>=<span class="s">"Authorization"</span>
+    <span class="k">failed-validation-httpcode</span>=<span class="s">"401"</span><span class="f">&gt;</span>
+    <span class="f">&lt;client-application-ids&gt;</span>
+      <span class="f">&lt;application-id&gt;</span>YOUR-CLIENT-APP-ID<span class="f">&lt;/application-id&gt;</span>
+    <span class="f">&lt;/client-application-ids&gt;</span>
+  <span class="f">&lt;/validate-azure-ad-token&gt;</span>
+  <span class="f">&lt;rate-limit-by-key</span>
+    <span class="k">calls</span>=<span class="s">"30"</span> <span class="k">renewal-period</span>=<span class="s">"60"</span>
+    <span class="k">counter-key</span>=<span class="s">"@(context.Subscription?.Id ?? context.Request.IpAddress)"</span> <span class="f">/&gt;</span>
+<span class="f">&lt;/inbound&gt;</span></code></pre>
+<p>For a production rate key, use a stable authenticated client or subscription identifier that matches your intended quota. The IP fallback in this sketch is suitable only for simple testing because many users may share one egress IP. APIM documents rate-limit policy behavior and the Microsoft MCP sample shows <code>rate-limit-by-key</code> at the MCP server scope. <a href="#source-2">[2]</a></p>
+</section>
+
+<section><h2>Design decisions and limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Practical guidance</th></tr></thead><tbody>
+<tr><td>Tool scope</td><td>Expose a few purpose-built operations. Keep record mutation behind a separate flow with explicit user confirmation and idempotency.</td></tr>
+<tr><td>Identity</td><td>Use Entra or another supported token issuer for client access. Define how a user identity reaches the service, then test both gateway and record-level denials.</td></tr>
+<tr><td>Observability</td><td>Log tool name, correlation ID, outcome, and latency. Avoid logging full tool response bodies that may contain sensitive data.</td></tr>
+<tr><td>Protocol coverage</td><td>For REST-backed MCP servers, APIM currently exposes tools, not MCP resources or prompts. MCP server support is unavailable in APIM workspaces. Check the supported tier before design commitment. <a href="#source-5">[5]</a></td></tr>
+<tr><td>Streaming</td><td>Do not read <code>context.Response.Body</code> in MCP server policies. Microsoft warns that buffering can interfere with streaming. <a href="#source-2">[2]</a></td></tr>
+</tbody></table></div>
+<p>A small pilot can start with 50 synthetic service requests. Measure successful authorized lookups, denied cross-user lookups, tool selection accuracy, p95 latency, and the proportion of answers that reflect the API result. Only add more tools when those measures are healthy.</p>
+</section>
+
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP specification: Tools</a> — discovery, tool schemas, and calls.</li>
+<li id="source-2"><a href="https://learn.microsoft.com/en-us/azure/api-management/export-rest-mcp-server">Microsoft Learn: Expose a REST API as an MCP server</a> — portal steps, policies, and limitations.</li>
+<li id="source-3"><a href="https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers">Microsoft Learn: Secure access to MCP servers</a> — inbound Entra validation and outbound credentials.</li>
+<li id="source-4"><a href="https://learn.microsoft.com/en-us/azure/api-management/api-management-api-import-restrictions">Microsoft Learn: API import restrictions</a> — OpenAPI versions, operation IDs, and imported security definitions.</li>
+<li id="source-5"><a href="https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview">Microsoft Learn: MCP servers in APIM</a> — monitoring, availability, and supported features.</li>
+</ol><p>Checked 18 December 2026. The public-service API, references, policy IDs, and measurements are illustrative.</p></section>
+</article></main>
+<div class="tb-end">
+  <a href="./index.html#all">← All topics</a>
+  <a href="#">Back to top ↑</a>
+</div>
+<div role="status" id="tb-toast"></div>
+</body></html>
