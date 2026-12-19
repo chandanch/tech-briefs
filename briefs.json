@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-19",
+    "title": "Should an inventory agent call FastAPI or go straight to the database?",
+    "category": "Agent architecture",
+    "summary": "Compare API-backed and direct-database MCP tools for a containerized inventory agent, including outages and safe stock retries.",
+    "takeaway": "Keep inventory rules in the FastAPI service and require a stable operation ID plus reconciliation for uncertain writes.",
+    "href": "2026-12-19-inventory-agent-mcp-fastapi.html",
+    "minutes": 8
+  },
+  {
     "date": "2026-12-18",
     "title": "Turn an existing API into a governed MCP tool",
     "category": "Azure architecture",

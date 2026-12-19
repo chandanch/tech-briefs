@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Decide whether an inventory agent's MCP tools should call an existing FastAPI service or write PostgreSQL directly, including outage and retry behavior.">
+<title>Should an inventory agent call FastAPI or go straight to the database? | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
+<style>
+:root{--code:#122a2b}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}
+section{margin-top:42px}h2{margin:0 0 12px}h3{margin:22px 0 8px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:15px 19px;margin:22px 0}.callout p:last-child{margin-bottom:0}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}.path{border:1px solid var(--tb-line);background:var(--tb-panel);border-radius:12px;padding:17px}.path b{color:var(--tb-dark)}.path p{font-size:15px;line-height:1.5;margin:9px 0 0}.path ol{padding-left:20px;margin:10px 0 0}.path li{margin:4px 0}.path .fail{display:block;color:var(--tb-soft);font-size:14px;margin-top:11px}figcaption{font-size:14px;color:var(--tb-soft);margin-top:10px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px}table{width:100%;min-width:550px;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 14px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f4f0;border-radius:12px;padding:17px 19px;overflow:auto;font-size:14px;line-height:1.55;tab-size:2}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}:not(pre)>code{font-size:.91em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 3px;border-radius:3px}.k{color:#8bd9ca}.s{color:#c8eaa5}.n{color:#f1cb99}.c{color:#a4b9b4}.f{color:#c4d8ff}
+ol,ul{padding-left:24px}li{margin:9px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:680px){.paths{grid-template-columns:1fr}main{padding-top:30px}}
+@media(prefers-reduced-motion:no-preference){.path{transition:transform .18s ease,box-shadow .18s ease}.path:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0c393014}}
+@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="tb-bar" role="banner" id="reader-bar">
+  <div class="tb-shell">
+    <a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+    <div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div>
+  </div>
+  <div class="tb-progress" aria-hidden="true"></div>
+</div>
+<main><article>
+<header>
+  <div class="date">Tech brief · <time datetime="2026-12-19">19 December 2026</time> · Agent architecture / MCP · 8 min read</div>
+  <h1>Should an inventory agent call FastAPI or go straight to the database?</h1>
+  <p class="lede">Your warehouse already has inventory REST APIs. An agent now needs tools to find an item, create one, receive stock, and adjust a count. Where should those tools do the real work?</p>
+</header>
+
+<section><h2>First, the outage question</h2>
+<p>If the FastAPI container stops, a separately running agent and MCP server can stay online. The agent can still discover the MCP tools through <code>tools/list</code>. A call to an API-backed inventory tool will fail to complete until the API returns. Tool discovery, process availability, and a successful stock operation are three different things. MCP defines tool discovery and invocation separately, and tool execution errors can be reported in a tool result. <a href="#source-1">[1]</a></p>
+<p>Direct database access gives the MCP server a path around an <em>API-only</em> failure. It does not help when PostgreSQL is unavailable, the host or Compose network is down, or the same faulty business logic has been copied into both services. That narrow availability gain must be weighed against a second writer with its own permissions, validation, and audit rules.</p>
+<div class="callout"><p><strong>Recommendation:</strong> Start with MCP tools that call the existing FastAPI operations. Keep stock rules and authorization in one inventory service. Improve API availability and give the agent a clear unavailable or pending response. Introduce a separate application-layer adapter only when a measured availability requirement justifies operating it.</p></div>
+</section>
+
+<section><h2>Two request paths</h2>
+<p>Imagine a supplier-delivery assistant receiving five units of item <code>SKU-42</code> at warehouse <code>WH-1</code>. These names and quantities are illustrative. The MCP server is the agent-facing protocol endpoint; it need not own inventory data. Docker Compose lets containers reach one another by service name, so the MCP adapter can call <code>http://inventory-api:8000</code>. <a href="#source-2">[2]</a></p>
+<figure aria-label="Comparison of the two inventory tool paths">
+<div class="paths">
+  <div class="path"><b>Path A · API-backed MCP</b><ol><li>Agent</li><li>MCP server</li><li>FastAPI inventory service</li><li>PostgreSQL</li></ol><span class="fail">An API-only outage blocks operations; the other processes may remain up.</span></div>
+  <div class="path"><b>Path B · MCP writes DB</b><ol><li>Agent</li><li>MCP server with inventory logic</li><li>PostgreSQL</li></ol><span class="fail">An API-only outage can be bypassed; DB and shared-host failures still block operations.</span></div>
+</div>
+<figcaption>Both paths ultimately depend on PostgreSQL. A single failed API replica can be handled by a healthy replica behind an internal load balancer; stopping the only API container in this Compose sketch is a full API-service outage.</figcaption>
+</figure>
+<div class="table-wrap"><table><thead><tr><th>Decision point</th><th>API-backed MCP</th><th>Direct DB MCP</th></tr></thead><tbody>
+<tr><td>Availability and latency</td><td>One extra internal HTTP hop. API must serve the call. Replicas can reduce API process risk.</td><td>Can operate through an API-only outage and removes that hop. Still depends on the database and MCP process.</td></tr>
+<tr><td>Rules and permissions</td><td>Service applies warehouse access, quantity limits, item lifecycle rules, and audit in one place.</td><td>MCP must independently implement and maintain those rules. DB credentials need carefully scoped write rights.</td></tr>
+<tr><td>Change cost</td><td>Tools depend on a stable API contract.</td><td>Tools depend on tables, columns, locks, transaction semantics, and schema migrations.</td></tr>
+<tr><td>Concurrent updates</td><td>One service owns atomic increments, version checks, and duplicate handling.</td><td>Every writer must follow the same transaction protocol or stock can drift.</td></tr>
+</tbody></table></div>
+</section>
+
+<section><h2>Keep the container boundary simple</h2>
+<p>This Compose sketch assumes local <code>./agent</code>, <code>./mcp</code>, and <code>./api</code> images. The agent can run a local model or a deterministic test stub. The MCP server has no DB connection string. The API is the sole DB writer. Passwords are demo values; use local secrets for a real deployment. Compose service names are stable DNS names, while <code>depends_on</code> controls startup order rather than ongoing availability. <a href="#source-2">[2]</a> <a href="#source-3">[3]</a></p>
+<pre><code class="language-yaml"><span class="k">services</span>:
+  <span class="k">agent</span>:
+    <span class="k">build</span>: <span class="s">./agent</span>
+    <span class="k">environment</span>:
+      <span class="k">MCP_URL</span>: <span class="s">http://mcp:8000/mcp</span>
+    <span class="k">depends_on</span>: [<span class="s">mcp</span>]
+  <span class="k">mcp</span>:
+    <span class="k">build</span>: <span class="s">./mcp</span>
+    <span class="k">environment</span>:
+      <span class="k">INVENTORY_API</span>: <span class="s">http://inventory-api:8000</span>
+    <span class="k">depends_on</span>: [<span class="s">inventory-api</span>]
+  <span class="k">inventory-api</span>:
+    <span class="k">build</span>: <span class="s">./api</span>
+    <span class="k">environment</span>:
+      <span class="k">DATABASE_URL</span>: <span class="s">postgresql://inventory:local-demo-only@db:5432/inventory</span>
+    <span class="k">depends_on</span>: [<span class="s">db</span>]
+  <span class="k">db</span>:
+    <span class="k">image</span>: <span class="s">postgres:19</span>
+    <span class="k">environment</span>:
+      <span class="k">POSTGRES_DB</span>: <span class="s">inventory</span>
+      <span class="k">POSTGRES_USER</span>: <span class="s">inventory</span>
+      <span class="k">POSTGRES_PASSWORD</span>: <span class="s">local-demo-only</span>
+    <span class="k">volumes</span>: [<span class="s">inventory_data:/var/lib/postgresql</span>]
+<span class="k">volumes</span>:
+  <span class="k">inventory_data</span>:</code></pre>
+<p>For a production container setup, pin image versions, use private networks and secrets, add readiness checks, and provide backups and recovery procedures for PostgreSQL. An agent needs its own authorization boundary even on an internal network.</p>
+</section>
+
+<section><h2>Map the tools to the API</h2>
+<p>The following Python shows the essential mapping. It uses the official MCP Python SDK's server interface and an HTTP client. Endpoint names are an illustrative contract. The helper uses a bounded timeout and reports a lost mutation response as <code>unknown</code>; the agent must reconcile it before claiming success. Authentication, validation, logging, and bounded read retry belong in the production implementation. <a href="#source-4">[4]</a> <a href="#source-5">[5]</a></p>
+<pre><code class="language-python"><span class="k">import</span> os
+<span class="k">import</span> httpx
+<span class="k">from</span> mcp.server <span class="k">import</span> MCPServer
+
+mcp = MCPServer(<span class="s">"Inventory"</span>)
+API = os.environ[<span class="s">"INVENTORY_API"</span>]
+
+<span class="k">async def</span> <span class="f">call_api</span>(method: str, path: str, *, operation_id: str | None = None,
+                   payload: dict | None = None) -&gt; dict:
+    headers = {<span class="s">"Idempotency-Key"</span>: operation_id} <span class="k">if</span> operation_id <span class="k">else</span> {}
+    <span class="k">try</span>:
+        <span class="k">async with</span> httpx.AsyncClient(base_url=API, timeout=httpx.Timeout(<span class="n">3.0</span>, connect=<span class="n">0.5</span>)) <span class="k">as</span> client:
+            response = <span class="k">await</span> client.request(method, path, json=payload, headers=headers)
+            response.raise_for_status()
+            <span class="k">return</span> response.json()
+    <span class="k">except</span> (httpx.TimeoutException, httpx.TransportError):
+        <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"unknown"</span> <span class="k">if</span> operation_id <span class="k">else</span> <span class="s">"unavailable"</span>,
+                <span class="s">"operation_id"</span>: operation_id}
+    <span class="k">except</span> httpx.HTTPStatusError <span class="k">as</span> exc:
+        <span class="k">return</span> {<span class="s">"status"</span>: (<span class="s">"rejected"</span> <span class="k">if</span> exc.response.status_code &lt; <span class="n">500</span>
+                          <span class="k">else</span> <span class="s">"unknown"</span> <span class="k">if</span> operation_id <span class="k">else</span> <span class="s">"unavailable"</span>),
+                <span class="s">"http_status"</span>: exc.response.status_code,
+                <span class="s">"operation_id"</span>: operation_id}
+
+@mcp.tool()
+<span class="k">async def</span> <span class="f">get_inventory</span>(item_id: str, warehouse_id: str) -&gt; dict:
+    <span class="s">"""Read current stock for an authorized warehouse."""</span>
+    <span class="k">return await</span> call_api(<span class="s">"GET"</span>, <span class="s">f"/inventory/{item_id}?warehouse_id={warehouse_id}"</span>)
+
+@mcp.tool()
+<span class="k">async def</span> <span class="f">create_item</span>(sku: str, name: str, operation_id: str) -&gt; dict:
+    <span class="s">"""Create one catalog item after approval."""</span>
+    <span class="k">return await</span> call_api(<span class="s">"POST"</span>, <span class="s">"/inventory"</span>, operation_id=operation_id,
+                          payload={<span class="s">"sku"</span>: sku, <span class="s">"name"</span>: name})
+
+@mcp.tool()
+<span class="k">async def</span> <span class="f">receive_stock</span>(item_id: str, warehouse_id: str, units: int,
+                        operation_id: str) -&gt; dict:
+    <span class="s">"""Receive positive units once, identified by operation_id."""</span>
+    <span class="k">return await</span> call_api(<span class="s">"POST"</span>, <span class="s">f"/inventory/{item_id}/receipts"</span>,
+                          operation_id=operation_id,
+                          payload={<span class="s">"warehouse_id"</span>: warehouse_id, <span class="s">"units"</span>: units})
+
+@mcp.tool()
+<span class="k">async def</span> <span class="f">adjust_stock</span>(item_id: str, warehouse_id: str, delta: int,
+                       reason: str, operation_id: str) -&gt; dict:
+    <span class="s">"""Apply a reviewed correction once with an audit reason."""</span>
+    <span class="k">return await</span> call_api(<span class="s">"POST"</span>, <span class="s">f"/inventory/{item_id}/adjustments"</span>,
+                          operation_id=operation_id,
+                          payload={<span class="s">"warehouse_id"</span>: warehouse_id, <span class="s">"delta"</span>: delta,
+                                   <span class="s">"reason"</span>: reason})
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    mcp.run(transport=<span class="s">"streamable-http"</span>, host=<span class="s">"0.0.0.0"</span>, port=<span class="n">8000</span>)</code></pre>
+<p>In practice, encode path and query values safely, validate <code>units &gt; 0</code>, and never take a warehouse ID or caller identity at face value. The MCP host authenticates the caller; the API receives a verifiable identity or scoped service credential and checks warehouse-level permissions. <code>create_item</code> and <code>adjust_stock</code> need human approval in a higher-risk workflow. FastAPI can return explicit HTTP errors, which the adapter should translate into clear tool outcomes. <a href="#source-6">[6]</a></p>
+</section>
+
+<section><h2>The lost-response test</h2>
+<p>Start at 20 units. The agent requests <code>receive_stock(SKU-42, WH-1, 5, op-7c2)</code>. FastAPI commits the receipt, so the stock is 25, but the response disappears. From the agent's view, the outcome is <em>unknown</em>. A fresh operation ID on retry would risk adding five more. Reuse <code>op-7c2</code> and the same payload. HTTP guidance warns against automatically repeating a non-idempotent request unless its semantics are known to be idempotent or the first attempt is known not to have applied. <a href="#source-7">[7]</a></p>
+<p>The service gives <code>operation_id</code> a unique constraint scoped to the tenant. In one PostgreSQL transaction it claims that ID, checks the payload fingerprint and warehouse permission, atomically increments stock, records the resulting quantity and audit event, then commits. A duplicate with the same ID and payload returns the stored result without another increment; the same ID with a different payload is rejected. Concurrent receivers use an atomic increment or a row lock. PostgreSQL transactions provide the all-or-nothing boundary. <a href="#source-8">[8]</a> <a href="#source-9">[9]</a></p>
+<div class="table-wrap"><table><thead><tr><th>Attempt</th><th>Service state</th><th>Agent-visible state</th></tr></thead><tbody>
+<tr><td>First receipt, <code>op-7c2</code></td><td>20 + 5 commits as 25; operation record commits too</td><td>Response lost → unknown</td></tr>
+<tr><td>Reconcile or retry <code>op-7c2</code></td><td>Stored result is 25; no second increment</td><td>Confirmed at 25</td></tr>
+<tr><td>Incorrect new ID</td><td>Could make stock 30</td><td>Unsafe until reviewed</td></tr>
+</tbody></table></div>
+<p>The numbers are a simulated outcome, not a claim that this page runs a live inventory service. Expose <code>GET /operations/{operation_id}</code> to reconcile an unknown result after recovery, then retry with the same ID only when the service's idempotency contract is in place. Retain operation records for at least the whole retry and reconciliation window; an expired key needs explicit review.</p>
+</section>
+
+<section><h2>Run an outage drill</h2>
+<ol>
+<li>Start the Compose stack, seed <code>SKU-42</code> in <code>WH-1</code> with 20 units, then confirm the agent can list tools and read stock.</li>
+<li>Stop the sole API container with <code>docker compose stop inventory-api</code>. The MCP server and agent remain running. Tool listing should still succeed. A stock lookup should return unavailable after a short timeout. A mutation attempt should be recorded by the agent as unknown or refused, never announced as completed.</li>
+<li>Show the operator: “I can see the inventory tools, but the inventory service is unavailable. I have not confirmed the stock change. Receipt <code>op-7c2</code> is pending verification; please wait before another receipt.”</li>
+<li>Restart with <code>docker compose start inventory-api</code>. Wait for readiness, query the operation by ID, then read stock. If no operation exists and the service supports stable-ID deduplication, retry the original payload with <code>op-7c2</code>. Verify the final count is 25, once.</li>
+</ol>
+<p>A <code>GET</code> may use a few bounded retries with jittered backoff when the failure looks transient. Stop retrying when the request deadline or circuit-breaker threshold is reached. A lost response to <code>POST</code> is ambiguous: reconcile first or retry under the service's stable-ID contract. A stale read is acceptable only when its timestamp is visible and the workflow tolerates it; it must not authorize a pick or financial commitment. A durable command queue can accept a receipt while the API is down, but its status is <em>pending</em> until the inventory service applies it, and it needs the same operation ID, permission check, audit, and replay handling. Neither approach turns a failed service call into a completed stock change.</p>
+</section>
+
+<section><h2>When a second adapter earns its place</h2>
+<p>If measurements show the API transport is an unacceptable single point of failure, extract an inventory application layer that owns authorization, transactions, and auditing. Let REST and MCP be separate adapters calling that same layer. They may run in separate containers for process isolation, while using the same reviewed domain code and database contract. This can preserve inventory operations through an API-process outage, but requires careful rollout of shared code, credentials, migrations, and observability. A raw SQL fallback in the MCP server would reintroduce a second, inconsistent write path.</p>
+<p>For this warehouse team, first measure API uptime, tool latency, permission failures, duplicate receipts, and recovery time. Add an API replica and a health-aware internal router if a single process is the dominant failure. Keep PostgreSQL backup and recovery separate from API scaling. Revisit the adapter design only when the observed failure pattern and service objective support the extra operating cost.</p>
+</section>
+
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP specification: Tools</a> — discovery, calls, and tool errors.</li>
+<li id="source-2"><a href="https://docs.docker.com/compose/how-tos/networking/">Docker: Networking in Compose</a> — service-name DNS.</li>
+<li id="source-3"><a href="https://docs.docker.com/compose/how-tos/startup-order/">Docker: Startup and shutdown order</a> — <code>depends_on</code> behavior.</li>
+<li id="source-4"><a href="https://github.com/modelcontextprotocol/python-sdk">MCP Python SDK</a> — server and Streamable HTTP usage.</li>
+<li id="source-5"><a href="https://www.python-httpx.org/advanced/timeouts/">HTTPX: Timeouts</a> — bounded HTTP client calls.</li>
+<li id="source-6"><a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">FastAPI: Handling errors</a> — explicit API errors.</li>
+<li id="source-7"><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">RFC 9110 §9.2.2</a> — idempotency and retry rules.</li>
+<li id="source-8"><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL: Transactions</a> — atomic commit.</li>
+<li id="source-9"><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL: INSERT and ON CONFLICT</a> — uniqueness handling.</li>
+</ol><p>Checked 19 December 2026. The warehouse, endpoints, operation ID, and outage outcomes are illustrative. This edition uses only self-hosted containers.</p></section>
+</article></main>
+<div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div>
+<div role="status" id="tb-toast"></div>
+</body></html>
