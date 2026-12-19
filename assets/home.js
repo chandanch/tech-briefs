@@ -57,7 +57,9 @@
     const actions=el('div','hero-actions');
     const read=link(item,'read','Read brief');
     read.append(icon('right'));
-    actions.append(read,bookmark(item.href,item.title,true));
+    actions.append(read);
+    window.TBAudio?.attach(actions,item,'featured');
+    actions.append(bookmark(item.href,item.title,true));
     if (item.minutes) actions.append(minutes(item));
     block.append(info,title,el('p','lead',item.summary),insight,actions);
     return block;
@@ -82,7 +84,10 @@
   function weeklyCard(item) {
     const card=el('article','tile'), head=el('div','tile-head'), title=el('h3');
     card.setAttribute('role','listitem');
-    head.append(topic(item,true),bookmark(item.href,item.title));
+    const tools=el('div','listen-tools');
+    window.TBAudio?.attach(tools,item,'weekly');
+    tools.append(bookmark(item.href,item.title));
+    head.append(topic(item,true),tools);
     title.append(link(item));
     const foot=el('div','tile-end'), {btn,extra}=takeaway(item,'week');
     foot.append(btn,dateNode(item,true));
@@ -93,6 +98,7 @@
     const row=el('article','entry'), meta=el('div','archive-meta'), main=el('div'), tools=el('div','row-tools');
     meta.append(dateNode(item));
     if(item.minutes) meta.append(minutes(item));
+    window.TBAudio?.attach(meta,item,'archive');
     const title=el('h3'), {btn,extra}=takeaway(item,'all');
     title.append(link(item));
     main.append(topic(item),title,el('p','summary',item.summary),btn,extra);

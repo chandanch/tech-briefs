@@ -1,0 +1,84 @@
+:host {--bg:var(--tb-page);--ink:var(--tb-ink);--muted:var(--tb-soft);--teal:var(--tb-teal);--panel:var(--tb-panel);--border:var(--tb-line);--on:var(--tb-on-teal);--wash:var(--tb-wash);--float:0 12px 44px #0d343028,0 2px 6px #1439340a;color:var(--ink);font-family:var(--tb-sans)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,select,input,a{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button,select{border:0;background:transparent;padding:0}
+a{text-decoration:none}
+:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+svg{display:block;flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.solid{fill:currentColor;stroke:none}
+.transport,.timeline,.chapters,.control,.follow,.speed{display:flex;align-items:center}
+#toArticle{grid-area:follow;color:var(--tb-dark);font-weight:700;white-space:nowrap;padding:10px 0}
+.player{position:fixed;inset:auto 0 max(18px,env(safe-area-inset-bottom));margin:auto;width:min(94%,866px);background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:12px 20px 17px;box-shadow:var(--float);z-index:42;font-size:14px;line-height:1.35;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto auto;grid-template-areas:"chapter chapter follow speed restart save close" "transport track track track track track track";align-items:center;gap:9px 10px}
+.chapters{grid-area:chapter;min-width:0;gap:10px;padding-right:8px}
+.wave{color:var(--teal);width:23px;height:24px}
+.selector{display:grid;min-width:0;max-width:100%;position:relative;cursor:pointer}
+.selector svg,.selector select,.selector span{grid-area:1/1}
+.selector svg{width:15px;height:15px;justify-self:end;align-self:center;pointer-events:none;color:var(--teal)}
+.selector span{align-self:center;padding-right:22px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;font-weight:700}
+#section{width:100%;min-width:0;height:42px;opacity:0;position:absolute;inset:0}
+.selector{height:42px}
+.selector:focus-within,.follow:focus-within{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+select option{color:var(--ink);background:var(--panel)}
+.follow{grid-area:follow;gap:8px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;height:42px;margin-right:5px;position:relative}
+.follow input{position:absolute;margin:0;inset:0;width:100%;height:100%;opacity:0}
+.switch{display:block;width:30px;height:18px;border-radius:15px;background:var(--muted);position:relative}
+.switch::after{content:"";position:absolute;inset:3px auto 3px 3px;aspect-ratio:1;background:var(--bg);border-radius:100%}
+.follow input:checked+.switch{background:var(--teal)}
+.follow input:checked+.switch::after{transform:translateX(12px);background:var(--on)}
+.speed{grid-area:speed;position:relative;border-radius:10px;background:var(--wash);color:var(--teal)}
+#speed{appearance:none;-webkit-appearance:none;min-width:68px;padding:0 6px;height:36px;font-size:14px;font-weight:700;text-align:center;text-align-last:center;border-radius:10px}
+.control{border-radius:50%;width:42px;height:42px;justify-content:center;color:var(--muted)}
+.control svg{height:20px;width:20px}
+#close{grid-area:close;background:var(--bg);color:var(--ink)}
+#download{grid-area:save}#again{grid-area:restart}
+.transport{grid-area:transport;gap:5px}
+.transport .control{color:var(--teal);width:43px;height:46px}
+.transport svg{width:28px;height:28px}
+#play{background:var(--teal);color:var(--on);width:48px;height:48px}
+#play svg{width:23px;height:23px}
+.timeline{grid-area:track;gap:13px;margin:0 4px 0 10px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#seek{display:block;min-width:0;flex:1;margin:0;cursor:pointer;background:none;height:36px;appearance:none;-webkit-appearance:none;--percentage:0%;border-radius:8px}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,var(--teal) var(--percentage),var(--border) var(--percentage))}
+#seek::-moz-range-track{height:5px;background:var(--border);border-radius:8px}
+#seek::-moz-range-progress{height:5px;background:var(--teal)}
+#seek::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--teal);margin-top:-5px}
+#seek::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--teal)}
+#msg{color:var(--muted);margin-top:10px}
+audio[controls]{display:block;width:100%;margin-top:12px}
+
+@media(hover:hover){#play:hover{filter:brightness(1.1);transform:scale(1.05)}.control:hover,#close:hover{background:var(--wash);color:var(--teal)}}
+@media(prefers-reduced-motion:no-preference){
+ #play,.switch::after{transition:transform .18s ease}
+ .player:not([hidden]){animation:appear .2s ease-out both}
+ @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+@media(max-width:740px){
+ .player{width:100%;border-radius:20px 20px 0 0;padding:7px 16px calc(12px + env(safe-area-inset-bottom));bottom:0;border-bottom:0}
+ .grid{grid-template-areas:"chapter chapter chapter speed close" "track track track track track" "follow follow transport restart save";grid-template-columns:minmax(0,1fr) 40px auto minmax(0,1fr) 40px;gap:0 4px}
+ .chapters{gap:7px}
+ .selector span{font-size:15px}
+ .timeline{margin:0;gap:10px}
+ .transport{justify-content:center;gap:4px}
+ .follow{margin:0;justify-content:center}
+ #close,#download,#again{justify-self:end}
+ .speed{justify-self:end}
+ .follow{justify-self:start}
+ .speed{grid-column:3/5;grid-row:1}
+ .chapters{grid-column:1/5;grid-row:1;margin-right:64px}
+ #speed{min-width:58px}
+ .control{width:40px}
+
+ #close{background:transparent}
+
+ .wave{width:19px}
+}
+@media(max-width:510px){.follow{flex-direction:column;gap:4px;justify-self:start;font-size:12px}#toArticle{font-size:13px}}
+@media(max-width:375px){
+ .player{padding-inline:10px}.grid{column-gap:1px;grid-template-columns:minmax(0,1fr) 36px auto minmax(0,1fr) 36px}
+ .transport{gap:0}.transport .control{width:39px}
+ .control{width:36px}
+ #play{height:44px;width:44px}
+}
+@media print{.player{display:none!important}}
