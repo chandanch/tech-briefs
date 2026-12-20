@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-20",
+    "title": "Make Graph RAG answer with the rule that applied then",
+    "category": "Graph RAG",
+    "summary": "Use effective and recorded dates in a policy graph so an assistant can cite the rule that applied to a historical case.",
+    "takeaway": "Require both a case date and a knowledge timestamp, then return exactly one authorized rule revision with its source version.",
+    "href": "2026-12-20-time-aware-policy-graph-rag.html",
+    "minutes": 8
+  },
+  {
     "date": "2026-12-19",
     "title": "Should an inventory agent call FastAPI or go straight to the database?",
     "category": "Agent architecture",
