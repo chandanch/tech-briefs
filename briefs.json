@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-21",
+    "title": "Python 3.14 t-strings: keep AI context inspectable",
+    "category": "Python / Context engineering",
+    "summary": "Python 3.14 template strings let an AI application inspect retrieved evidence and user inputs before rendering model context.",
+    "takeaway": "Use a typed renderer for t-string interpolations, and enforce document permissions before evidence enters the prompt.",
+    "href": "2026-12-21-python-template-strings-ai-context.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-20",
     "title": "Make Graph RAG answer with the rule that applied then",
     "category": "Graph RAG",

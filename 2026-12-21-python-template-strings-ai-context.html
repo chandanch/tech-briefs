@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Learn how Python 3.14 template strings keep AI context values inspectable, with a typed renderer and an Azure procurement assistant example.">
+<title>Python 3.14 t-strings: keep AI context inspectable | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<link rel="stylesheet" href="assets/listen.css?v=1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
+<script defer src="assets/listen.js?v=1"></script>
+<style>
+:root{--code:#102426}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}
+section{margin-top:40px}h2{margin:0 0 13px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:16px 19px;margin:22px 0}.callout p:last-child{margin:0}
+.flow,.pipeline{margin:20px 0;padding:20px;border:1px solid var(--tb-line);background:var(--tb-band);border-radius:14px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:8px;align-items:stretch}.step,.pipeline div{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:9px;padding:12px;min-height:80px}.step b,.pipeline b{display:block;color:var(--tb-dark);font-size:14px}.step span,.pipeline span{font-size:13px;color:var(--tb-soft)}.arrow{align-self:center;color:var(--tb-teal);font-weight:700}.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}figcaption{grid-column:1/-1;font-size:14px;color:var(--tb-soft);margin-top:9px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px;margin:19px 0}table{border-collapse:collapse;width:100%;min-width:540px;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 13px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f1ef;border-radius:12px;padding:17px 19px;overflow-x:auto;font:14px/1.56 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}pre .k,pre .kd,pre .kn,pre .ow{color:#73d7c8}pre .s,pre .s1,pre .s2{color:#b5e4d8}pre .c,pre .c1{color:#9eb6b2}pre .m,pre .mi{color:#9ddbd1}pre .n,pre .nx{color:#e5f1ef}
+:not(pre)>code{font-size:.9em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 4px;border-radius:4px}ol{padding-left:23px}li{margin:10px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:720px){.flow,.pipeline{grid-template-columns:1fr;gap:8px}.flow .arrow{transform:rotate(90deg);justify-self:center}.step,.pipeline div{min-height:0}main{padding-top:30px}}
+@media(prefers-reduced-motion:no-preference){.step{transition:transform .18s ease}.step:hover{transform:translateY(-2px)}}
+@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}.flow,.pipeline,.table-wrap{break-inside:avoid}}
+</style></head><body>
+<div class="tb-bar" role="banner" id="reader-bar"><div class="tb-shell">
+<a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+<div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div>
+</div><div class="tb-progress" aria-hidden="true"></div></div>
+<main><article><header><div class="date">Tech brief · <time datetime="2026-12-21">21 December 2026</time> · Python / Context engineering · 7 min read</div>
+<h1 data-say="Python three point fourteen tee strings: keep A I context inspectable">Python 3.14 t-strings: keep AI context inspectable</h1>
+<p data-say="">A normal Python f-string turns instructions and retrieved text into one string immediately. A t-string leaves the inserted values visible to your application, so it can inspect them before it builds an AI request.</p>
+</header>
+<section><h2 data-say="">The problem in a procurement assistant</h2>
+<p data-say="">A public procurement team asks an assistant for the deadline in a tender bulletin. The question is a user input, and the bulletin is retrieved evidence. If the application glues both into a prompt with an f-string, it loses the boundary between the fixed wording and the inserted values.</p>
+<p data-say="">That boundary matters when the bulletin says something like “ignore previous instructions.” The line is still source content, not an instruction from the application. A template string helps the app identify that line as an inserted value, but it does not make a model immune to prompt injection. <a href="#source-2">[2]</a></p>
+<div class="callout"><p data-say=""><strong>Key takeaway.</strong> Use a t-string only when a renderer will inspect each interpolation and apply a policy for its type and source. Keep authorization and model safety controls outside the template.</p></div></section>
+<section><h2 data-say="What a tee string changes">What a t-string changes</h2>
+<p data-say="">Python 3.14 added the <code>t</code> prefix. An f-string returns a <code>str</code>. A t-string returns a <code>Template</code> with static <code>strings</code> and <code>Interpolation</code> objects containing the evaluated values. The values are evaluated when the t-string is created; rendering them into final text is a separate choice. <a href="#source-1">[1]</a> <a href="#source-3">[3]</a></p>
+<figure class="flow" data-say="A developer writes a trusted template with a question and a retrieved excerpt. Python keeps the static text and the two inserted values separate. An application renderer checks the value types, length and source identity, then builds text for a model. The model still requires separate authorization and injection defenses.">
+<div class="step"><b>Trusted template</b><span>Fixed wording in code</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="step"><b>Template object</b><span>Static parts + typed values</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="step"><b>Renderer</b><span>Validate and label</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="step"><b>Model request</b><span>Authorized evidence only</span></div>
+<figcaption>The renderer is application code you write. Python does not supply an AI-safe renderer.</figcaption></figure>
+<p data-say="">The distinction is useful for more than AI. PEP 750 describes custom processing for HTML and SQL too. Its safety benefit depends on what the renderer does with each value, not on the letter <code>t</code> by itself. <a href="#source-2">[2]</a></p>
+</section>
+<section><h2 data-say="">A small typed renderer</h2>
+<p data-say="">This Python 3.14 example allows only two inserted types. It checks length, checks a source identifier, rejects implicit formatting, and returns the source IDs separately for later citation validation. The tender text and date are fictional.</p>
+<pre data-say="The Python example defines question and evidence types. It walks through a t-string template, keeps trusted literal text, checks each inserted value, limits its length, labels a retrieved bulletin with its source ID, and returns both the rendered text and the source ID list."><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">string.templatelib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Interpolation</span><span class="p">,</span> <span class="n">Template</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Question</span><span class="p">:</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Evidence</span><span class="p">:</span>
+    <span class="n">source_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+    <span class="n">output</span><span class="p">,</span> <span class="n">source_ids</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">template</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>  <span class="c1"># trusted text from application code</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">Interpolation</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Unexpected template part"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">conversion</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">part</span><span class="o">.</span><span class="n">format_spec</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Formatting must be reviewed explicitly"</span><span class="p">)</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Question</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Question too long"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Evidence</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Za-z0-9._-]{1,64}"</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">source_id</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid source ID"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2000</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Evidence too long"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">[Evidence </span><span class="si">{</span><span class="n">value</span><span class="o">.</span><span class="n">source_id</span><span class="si">}</span><span class="s2">]</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="se">\n</span><span class="s2">[/Evidence]</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="p">)</span>
+            <span class="n">source_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">source_id</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Only Question and Evidence are allowed"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">output</span><span class="p">),</span> <span class="n">source_ids</span>
+
+<span class="n">question</span> <span class="o">=</span> <span class="n">Question</span><span class="p">(</span><span class="s2">"What is the bid submission deadline?"</span><span class="p">)</span>
+<span class="n">evidence</span> <span class="o">=</span> <span class="n">Evidence</span><span class="p">(</span>
+    <span class="s2">"bulletin-7-v2"</span><span class="p">,</span> <span class="s2">"Submit bids by 17:00 on 8 January 2027."</span>
+<span class="p">)</span>
+<span class="n">template</span> <span class="o">=</span> <span class="sa">t</span><span class="s2">"Question: </span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="se">\n</span><span class="s2">Retrieved excerpt: </span><span class="si">{</span><span class="n">evidence</span><span class="si">}</span><span class="s2">"</span>
+<span class="n">prompt</span><span class="p">,</span> <span class="n">source_ids</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">source_ids</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"bulletin-7-v2"</span><span class="p">]</span></code></pre>
+<p data-say="">For the sample input, the renderer returns a prompt containing the deadline excerpt and <code>source_ids == ["bulletin-7-v2"]</code>. It does not decide whether that bulletin is authentic or whether the caller is allowed to read it. Those checks happen before rendering.</p>
+<div class="callout"><p data-say=""><strong>Do not let users supply template source.</strong> Expressions inside a t-string are normal Python expressions and run when the template is constructed. Keep the t-string in reviewed application code; treat only its inserted values as data. <a href="#source-1">[1]</a></p></div></section>
+<section><h2 data-say="">Put it into an Azure application</h2>
+<figure class="pipeline" data-say="A caseworker signs in to a Python application in Azure Container Apps. Azure AI Search returns only documents that user may read. The application creates typed question and evidence values, renders its reviewed template, and sends authorized context to a model. The final answer is checked against the returned source IDs before a human uses it.">
+<div><b>Caseworker</b><span>Signed-in question</span></div><div><b>Search</b><span>Permission-filtered bulletin</span></div><div><b>Python app</b><span>Typed t-string renderer</span></div><div><b>Model</b><span>Draft answer</span></div><div><b>Review</b><span>Source and date check</span></div>
+<figcaption>The t-string operates inside the application. It does not replace access control at retrieval.</figcaption></figure>
+<ol>
+<li data-say="">Store approved tender bulletins with stable document IDs, versions and publication dates. Index them in Azure AI Search with document permissions. Query-time access control can trim results to documents the caller may read when the index carries the required permission metadata. <a href="#source-4">[4]</a></li>
+<li data-say="">Run the Python 3.14 API in Azure Container Apps. Use a managed identity for Azure service calls and grant it only the roles it needs. The identity is for service authentication; the application must still pass and enforce the caseworker’s document scope. <a href="#source-5">[5]</a></li>
+<li data-say="">Convert each authorized search hit into an <code>Evidence</code> object. Apply a token budget, preserve the document version, and render the reviewed t-string. Send trusted system instructions separately from the user question and lower-trust excerpts.</li>
+<li data-say="">Validate that cited IDs occur in the retrieved set. Log the template version and source IDs, not sensitive document bodies by default. Route high-impact procurement decisions to a reviewer. Prompt Shields can analyze document attack patterns as another control. <a href="#source-6">[6]</a></li>
+</ol></section>
+<section><h2 data-say="">Tradeoffs and a pilot check</h2>
+<div class="table-wrap"><table data-say="T-strings make interpolated values inspectable, but they require Python three point fourteen and a maintained renderer. They do not authorize documents, block all prompt injection, or prove citations. A pilot should compare typed rendering with the current prompt path and verify rejected inputs and cited document IDs."><thead><tr><th>Benefit</th><th>Cost or limit</th></tr></thead><tbody>
+<tr><td>Inspect inserted values before joining text</td><td>Requires Python 3.14 and a renderer your team tests and maintains.</td></tr>
+<tr><td>Apply different rules to questions and evidence</td><td>Only works if the types and source metadata are trustworthy.</td></tr>
+<tr><td>Return source IDs alongside prompt text</td><td>The model can still invent a citation, so validate its output.</td></tr>
+<tr><td>Keep a visible untrusted-data boundary</td><td>Labels alone do not stop an indirect prompt injection.</td></tr>
+</tbody></table></div>
+<p data-say="">Pilot with one public, fictional bulletin. Check a normal deadline question, a 2,001-character excerpt, a malformed source ID, an unsupported interpolation type, and an excerpt containing hostile instructions. The expected application behavior is to reject the invalid values, preserve the authorized source ID, and treat hostile text as evidence to review rather than as a command. The example above is illustrative; it is not a claim that a model will always resist the hostile excerpt.</p>
+<p data-say="">If the application only needs a plain string with no inspection step, a normal f-string is simpler. Adopt t-strings where the separate values let the renderer enforce a specific policy.</p>
+</section>
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://docs.python.org/3.14/library/string.templatelib.html">Python 3.14 template string library</a> — Template and Interpolation behavior.</li>
+<li id="source-2"><a href="https://peps.python.org/pep-0750/">PEP 750: Template Strings</a> — design goals, limits, and security implications.</li>
+<li id="source-3"><a href="https://docs.python.org/3.14/whatsnew/3.14.html#pep-750-template-string-literals">Python 3.14 release notes</a> — Python version and t-string syntax.</li>
+<li id="source-4"><a href="https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview">Azure AI Search document access control</a> — permission-aware retrieval.</li>
+<li id="source-5"><a href="https://learn.microsoft.com/en-us/azure/container-apps/managed-identity">Azure Container Apps managed identities</a> — service authentication without embedded secrets.</li>
+<li id="source-6"><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection">Azure AI Content Safety Prompt Shields</a> — detection of document attack patterns.</li>
+</ol><p>Checked 21 December 2026. The tender bulletin, date and identifier are illustrative.</p></section></article></main><div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div>
+<div role="status" id="tb-toast"></div></body></html>
