@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Use S3 Vectors hybrid search to find both exact equipment codes and related symptoms, with an enterprise architecture and Boto3 example.">
+<title>S3 Vectors hybrid search: meaning and exact codes in one query | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<link rel="stylesheet" href="assets/listen.css?v=1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
+<script defer src="assets/listen.js?v=1"></script>
+<style>
+:root{--code:#102426}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}
+section{margin-top:40px}h2{margin:0 0 13px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:16px 19px;margin:22px 0}.callout p:last-child{margin:0}
+.flow,.pipeline{margin:20px 0;padding:20px;border:1px solid var(--tb-line);background:var(--tb-band);border-radius:14px}.flow{text-align:center}.gate,.fork>div,.join{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:10px;padding:12px}.gate{width:min(460px,100%);margin:auto}.fork{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px auto;width:min(600px,100%)}.fork>div:before{content:'↓';display:block;color:var(--tb-teal);font-size:23px;line-height:1;margin-top:-23px}.join{width:min(460px,100%);margin:auto}.join:before,.final:before{content:'↓';display:block;color:var(--tb-teal);font-size:23px;line-height:1;margin-top:-23px}.final{margin-top:20px}.flow b,.pipeline b{display:block;color:var(--tb-dark);font-size:14px}.flow span,.pipeline span{font-size:13px;color:var(--tb-soft)}.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pipeline div{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:9px;padding:12px;min-height:84px}figcaption{grid-column:1/-1;font-size:14px;color:var(--tb-soft);margin-top:12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px;margin:19px 0}table{border-collapse:collapse;width:100%;min-width:650px;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 13px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f1ef;border-radius:12px;padding:17px 19px;overflow-x:auto;font:14px/1.56 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}pre .k,pre .kd,pre .kn,pre .ow{color:#73d7c8}pre .s,pre .s1,pre .s2{color:#b5e4d8}pre .c,pre .c1{color:#9eb6b2}pre .m,pre .mi{color:#9ddbd1}pre .n,pre .nx{color:#e5f1ef}
+:not(pre)>code{font-size:.9em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 4px;border-radius:4px}ol{padding-left:23px}li{margin:10px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:690px){.pipeline{grid-template-columns:1fr}.pipeline div{min-height:0}main{padding-top:30px}}
+@media(max-width:420px){.fork{grid-template-columns:1fr;gap:24px}}
+@media(prefers-reduced-motion:no-preference){.pipeline div{transition:transform .18s ease}.pipeline div:hover{transform:translateY(-2px)}}
+@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}.flow,.pipeline,.table-wrap{break-inside:avoid}}
+</style></head><body>
+<div class="tb-bar" role="banner" id="reader-bar"><div class="tb-shell">
+<a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+<div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div>
+</div><div class="tb-progress" aria-hidden="true"></div></div>
+<main><article><header><div class="date">Tech brief · <time datetime="2026-12-22">22 December 2026</time> · AWS architecture / Retrieval · 8 min read</div>
+<h1 data-say="S three Vectors hybrid search: meaning and exact codes in one query">S3 Vectors hybrid search: meaning and exact codes in one query</h1>
+<p data-say="A field engineer may search for both a fault code and a symptom. S three Vectors can now rank matches from keyword text and vector meaning in one request, which changes the design of a large document retrieval tier.">A field engineer may search for both a fault code and a symptom. S3 Vectors can now rank matches from keyword text and vector meaning in one request, which changes the design of a large document retrieval tier.</p>
+</header>
+<section><h2 data-say="">One question, two kinds of match</h2>
+<p data-say="Imagine a city water utility with years of pump manuals and service bulletins. An engineer asks, Why does pump P two oh four vibrate after service with fault E one two three four? The identifiers are fictional. A vector search may understand vibration after maintenance. A text search may find the exact fault code. A useful result needs both signals.">Imagine a city water utility with years of pump manuals and service bulletins. An engineer asks, “Why does pump P-204 vibrate after service with fault E1234?” The identifiers are fictional. A vector search may understand “vibration after maintenance.” A text search may find the exact fault code. A useful result needs both signals.</p>
+<p data-say="On November sixteenth, twenty twenty six, A W S announced hybrid search in S three Vectors. A single query vectors request can carry a query embedding and text. S three Vectors ranks the text with B M twenty five, ranks the embedding by similarity, and merges the lists with reciprocal rank fusion, or R R F.">On 16 November 2026, AWS announced hybrid search in S3 Vectors. A single <code>QueryVectors</code> request can carry a query embedding and text. S3 Vectors ranks the text with BM25, ranks the embedding by similarity, and merges the lists with Reciprocal Rank Fusion, or RRF. <a href="#source-1">[1]</a> <a href="#source-2">[2]</a></p>
+<div class="callout"><p data-say=""><strong>Key takeaway.</strong> Use hybrid ranking to find candidate passages, but keep mandatory fault codes and document status as explicit filters. Confirm the source version before an agent uses the answer.</p></div></section>
+<section><h2 data-say="">How the query flows</h2>
+<p data-say="">Each indexed chunk has an embedding, searchable passage text and metadata such as document ID, version, status and fault code. The application first chooses an index the caller may access. On an <code>ENHANCED</code> index, metadata filters narrow the candidates before vector search. The text and vector rankings are then fused into one result list. <a href="#source-5">[5]</a></p>
+<figure class="flow" data-say="The signed-in utility application selects its authorized tenant index and applies approved-status and fault-code filters. The same query then searches passage words with B M twenty five and passage embeddings by meaning. Reciprocal rank fusion combines those two ranked lists. The application checks the document version before showing evidence to an engineer.">
+<div class="gate"><b>Authorized tenant index</b><span>Approved documents · E1234</span></div>
+<div class="fork"><div><b>Text path</b><span>Exact terms · BM25</span></div><div><b>Vector path</b><span>Similar meaning</span></div></div>
+<div class="join"><b>RRF fusion</b><span>One ranked candidate list</span></div>
+<div class="gate final"><b>Source check</b><span>Document ID + version</span></div>
+<figcaption>Filters shape search results. They are not a substitute for tenant authorization.</figcaption></figure>
+<p data-say="">BM25 is a ranking signal, not a promise of exact-string equality. If the engineer supplied a fault code that must match, store a curated <code>fault_code</code> metadata field and filter on it. If a passage lacks that field, the filter will exclude it, so ingestion quality matters.</p>
+</section>
+<section><h2 data-say="">Configure an index for hybrid search</h2>
+<p data-say="">Start with an S3 vector bucket and an <code>ENHANCED</code> index. Buckets created on or after 30 September 2026 default to that mode; older <code>CLASSIC</code> indexes need a mode change before full-text or hybrid search. Configure <code>passage_body</code> as searchable text. Mark it non-filterable when the full passage is too large and is not needed as an equality filter. <a href="#source-3">[3]</a> <a href="#source-5">[5]</a></p>
+<pre data-say="The setup command creates an index inside an existing vector bucket with a 1024-dimensional cosine embedding, and enables full-text search over passage body. The passage body is kept out of equality filters, while smaller fields such as status and fault code remain filterable."><code class="language-bash"><span class="c1"># An existing vector bucket is assumed. New buckets now default to ENHANCED.</span>
+aws<span class="w"> </span>s3vectors<span class="w"> </span>create-index<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vector-bucket-name<span class="w"> </span>water-utility-vectors<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--index-name<span class="w"> </span>city-a-manuals<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data-type<span class="w"> </span>float32<span class="w"> </span>--dimension<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--distance-metric<span class="w"> </span>cosine<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--metadata-configuration<span class="w"> </span><span class="s1">'{</span>
+<span class="s1">    "nonFilterableMetadataKeys": ["passage_body"],</span>
+<span class="s1">    "textSearchConfigurations": [{"metadataKey": "passage_body"}]</span>
+<span class="s1">  }'</span></code></pre>
+<p data-say="">At ingest, split a reviewed manual into passages, generate a 1,024-dimensional embedding with one chosen model, and call <code>PutVectors</code> for each passage. Attach the approved status, fault code, source document ID and exact object version as metadata. Put the passage text in <code>passage_body</code>. Wait until the searchable field is <code>ACTIVE</code> before issuing hybrid queries; a field still <code>BUILDING</code> rejects them. <a href="#source-3">[3]</a></p>
+</section>
+<section><h2 data-say="">Query from Python</h2>
+<p data-say="">The following Boto3 example assumes the query embedding came from the same model and dimension used during ingestion. The authenticated application resolves <code>tenant_index</code> on the server. The fault code is a validated input field, not something inferred by the model. The query returns source keys, versions and fused scores; no real AWS response is shown. <a href="#source-4">[4]</a> <a href="#source-6">[6]</a></p>
+<pre data-say="The Python function validates an illustrative fault code and the 1024-value query embedding. It sends a single S three Vectors request with both query text and vector, narrows candidates to approved passages with that fault code, and returns each hit with its document ID, object version and fused score."><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_manuals</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">query_embedding</span><span class="p">,</span> <span class="n">tenant_index</span><span class="p">,</span> <span class="n">fault_code</span><span class="p">):</span>
+    <span class="c1"># tenant_index comes from the authenticated tenant, not the request body.</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">query_embedding</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1024</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Embedding dimension must match the index"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"E[0-9]</span><span class="si">{4}</span><span class="s2">"</span><span class="p">,</span> <span class="n">fault_code</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid illustrative fault code"</span><span class="p">)</span>
+
+    <span class="n">client</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="s2">"s3vectors"</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">query_vectors</span><span class="p">(</span>
+        <span class="n">vectorBucketName</span><span class="o">=</span><span class="s2">"water-utility-vectors"</span><span class="p">,</span>
+        <span class="n">indexName</span><span class="o">=</span><span class="n">tenant_index</span><span class="p">,</span>
+        <span class="n">topK</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">queryVector</span><span class="o">=</span><span class="p">{</span><span class="s2">"float32"</span><span class="p">:</span> <span class="n">query_embedding</span><span class="p">},</span>
+        <span class="n">queryTexts</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">question</span><span class="p">,</span> <span class="s2">"metadataKey"</span><span class="p">:</span> <span class="s2">"passage_body"</span><span class="p">}</span>
+        <span class="p">],</span>
+        <span class="nb">filter</span><span class="o">=</span><span class="p">{</span><span class="s2">"$and"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"approved"</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"fault_code"</span><span class="p">:</span> <span class="n">fault_code</span><span class="p">},</span>
+        <span class="p">]},</span>
+        <span class="n">returnMetadata</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">returnScores</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">hit</span><span class="p">[</span><span class="s2">"key"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">][</span><span class="s2">"document_id"</span><span class="p">],</span>
+         <span class="n">hit</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">][</span><span class="s2">"object_version"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"scores"</span><span class="p">][</span><span class="s2">"fused"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">"vectors"</span><span class="p">]</span>
+    <span class="p">]</span>
+
+<span class="c1"># question and embedding are illustrative; embed with the same model used at ingest.</span>
+<span class="c1"># index_name = tenant_index_for(authenticated_user)</span>
+<span class="c1"># hits = find_manuals(question, embedding, index_name, "E1234")</span></code></pre>
+<p data-say="The execution role needs S three Vectors query and get permissions for this request, scoped to the authorized tenant index. Metadata filters narrow search results but do not grant access.">The execution role needs <code>s3vectors:QueryVectors</code> and <code>s3vectors:GetVectors</code> for this request, because it uses text, a filter and returned metadata. Scope those permissions to the tenant’s index. A metadata filter alone does not authorize a tenant. <a href="#source-5">[5]</a> <a href="#source-6">[6]</a></p>
+</section>
+<section><h2 data-say="">Fit it into the cloud architecture</h2>
+<figure class="pipeline" data-say="Approved manuals live in a normal S three source bucket. An ingestion worker extracts passages, creates embeddings and writes vectors plus metadata into an S three vector bucket. A signed-in application queries the tenant index, fetches the exact source version, and gives cited evidence to a human engineer or an AI assistant.">
+<div><b>1 · Source S3</b><span>Versioned manuals</span></div><div><b>2 · Ingest worker</b><span>Chunk + embed</span></div><div><b>3 · S3 Vectors</b><span>Text + vector index</span></div><div><b>4 · API</b><span>Auth + hybrid query</span></div><div><b>5 · Engineer</b><span>Cited source version</span></div>
+<figcaption>The vector bucket is a separate service resource, not the source document bucket.</figcaption></figure>
+<ol>
+<li data-say="">Keep the approved PDF or manual in a general-purpose S3 bucket, with a stable document ID and object version in the ingestion record. Choose a consistent embedding model and dimension for the index.</li>
+<li data-say="">Run an ingestion worker on an approved compute service. Give it permission to read source objects and write vectors. Use one index per tenant where IAM isolation is required, then resolve that index from the authenticated tenant rather than trusting a browser parameter. <a href="#source-5">[5]</a></li>
+<li data-say="">On deletion or revocation, remove or hide derived vectors and run reconciliation. Vector buckets do not inherit the source object’s retention, legal hold, versioning or lifecycle rules. <a href="#source-5">[5]</a></li>
+<li data-say="">If an agent summarizes results, fetch and authorize the exact document version, validate its citations, and keep an engineer in the loop for maintenance action. The search rank is a candidate list, not a repair instruction.</li>
+</ol>
+<p data-say="">An Azure-first application can keep a retrieval adapter boundary and compare this pattern with Azure AI Search, which also combines text and vector queries with RRF. Choose with the same documents and evaluation set; do not move a corpus across clouds only because both services say “hybrid.” <a href="#source-8">[8]</a></p>
+</section>
+<section><h2 data-say="">Tradeoffs and a pilot</h2>
+<div class="table-wrap"><table data-say="S three Vectors gives one managed text and vector index for a large corpus. The team still must build ingestion, tenant authorization, source version checks and deletion reconciliation. Compare relevance, latency and cost with OpenSearch or Azure AI Search on the same workload rather than assuming a universal winner."><thead><tr><th>Choice</th><th>When to test it</th><th>Watch for</th></tr></thead><tbody>
+<tr><td>S3 Vectors hybrid</td><td>Large document corpus with mixed concept and identifier queries.</td><td>Indexer configuration, filter quality, source lifecycle and workload-specific latency.</td></tr>
+<tr><td>OpenSearch or Aurora</td><td>When existing search or database features and operational fit matter.</td><td>Compare the actual feature set, administration and cost with this corpus.</td></tr>
+<tr><td>Azure AI Search</td><td>When the source and application are already Azure-centered.</td><td>Use the same access rules and relevance test, then measure the full path.</td></tr>
+</tbody></table></div>
+<p data-say="For a pilot, index a few hundred public or synthetic manual passages. Test exact fault code queries, symptom only queries and mixed questions. Measure recall at five against a human labeled set, citation correctness, tenant isolation, deletion lag, ninety fifth percentile latency and cost per ten thousand queries. Run vector only, text only and hybrid queries on the same set. A W S recommends workload specific tests rather than assuming its example workloads are a direct head to head benchmark.">For a pilot, index a few hundred public or synthetic manual passages. Test exact fault-code queries, symptom-only queries and mixed questions. Measure Recall at five against a human-labeled set, citation correctness, tenant isolation, deletion lag, p95 latency and cost per ten thousand queries. Run vector-only, text-only and hybrid queries on the same set. AWS recommends workload-specific tests rather than assuming its example workloads are a direct head-to-head benchmark. <a href="#source-7">[7]</a></p>
+<p data-say="">This article’s fault code, utility, manual and index names are illustrative. The Python request shape follows the current AWS API documentation; no live AWS query or benchmark was run for this brief.</p>
+</section>
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/s3-vectors-hybrid-search/">AWS launch: S3 Vectors hybrid search</a> — 16 November 2026 announcement.</li>
+<li id="source-2"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-hybrid-search.html">S3 Vectors hybrid search overview</a> — BM25, vector search and RRF behavior.</li>
+<li id="source-3"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-configuring-full-text-search.html">Configure full-text search</a> — ENHANCED index and searchable fields.</li>
+<li id="source-4"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-querying-full-text-and-vector-search.html">Query full-text and vector search</a> — QueryVectors request forms and scores.</li>
+<li id="source-5"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html">S3 Vectors metadata filtering and source alignment</a> — pre-filtering, tenant access and deletion propagation.</li>
+<li id="source-6"><a href="https://docs.aws.amazon.com/boto3/latest/reference/services/s3vectors/client/query_vectors.html">Boto3 QueryVectors reference</a> — Python parameters and permissions.</li>
+<li id="source-7"><a href="https://aws.amazon.com/blogs/machine-learning/selecting-a-vector-store-for-amazon-bedrock-knowledge-bases/">AWS vector store selection guidance</a> — tradeoffs among S3 Vectors, OpenSearch and Aurora.</li>
+<li id="source-8"><a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-how-to-query">Azure AI Search hybrid query</a> — Azure text and vector retrieval alternative.</li>
+</ol><p>Checked 22 December 2026. Service capabilities, limits and availability should be checked again for the deployment Region.</p></section></article></main><div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div>
+<div role="status" id="tb-toast"></div></body></html>
