@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Use Azure Service Bus sessions to order related agent work per contract while preserving idempotency, version checks and parallel throughput.">
+<title>Order agent work by case with Service Bus sessions | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<link rel="stylesheet" href="assets/listen.css?v=1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
+<script defer src="assets/listen.js?v=1"></script>
+<style>:root{--code:#102426}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}
+section{margin-top:40px}h2{margin:0 0 13px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:16px 19px;margin:22px 0}.callout p:last-child{margin:0}
+.flow,.pipeline{margin:20px 0;padding:20px;border:1px solid var(--tb-line);background:var(--tb-band);border-radius:14px}
+.session-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lane{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:12px;padding:15px}.lane h3{margin:0 0 10px;color:var(--tb-dark);font-size:17px}.steps{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.steps span{font-size:13px;padding:7px 9px;border-radius:7px;background:var(--tb-mist);color:var(--tb-ink)}.steps i{color:var(--tb-teal);font-style:normal}.worker{font-size:13px;color:var(--tb-soft);margin-top:12px}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pipeline div{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:9px;padding:12px;min-height:82px}.pipeline b{display:block;color:var(--tb-dark);font-size:13px}.pipeline span{font-size:13px;color:var(--tb-soft)}figcaption{grid-column:1/-1;font-size:14px;color:var(--tb-soft);margin-top:12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px;margin:19px 0}table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 13px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f1ef;border-radius:12px;padding:17px 19px;overflow-x:auto;font:14px/1.56 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}pre .kw{color:#73d7c8}pre .str{color:#b5e4d8}pre .cm{color:#9eb6b2}pre .num{color:#9ddbd1}
+:not(pre)>code{font-size:.9em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 4px;border-radius:4px}ol{padding-left:23px}li{margin:10px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:690px){.pipeline,.session-grid{grid-template-columns:1fr}.pipeline div{min-height:0}main{padding-top:30px}}
+@media(prefers-reduced-motion:no-preference){.lane{transition:transform .18s ease}.lane:hover{transform:translateY(-2px)}}
+@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}.flow,.pipeline,.table-wrap{break-inside:avoid}}</style></head><body>
+<div class="tb-bar" role="banner" id="reader-bar"><div class="tb-shell">
+<a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+<div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div>
+</div><div class="tb-progress" aria-hidden="true"></div></div>
+<main><article><header><div class="date">Tech brief · <time datetime="2026-12-23">23 December 2026</time> · Azure architecture / Agent workloads · 8 min read</div><h1 data-say="Order agent work by case with Service Bus sessions">Order agent work by case with Service Bus sessions</h1>
+<p data-say="">An agent may propose several steps for one business case while other cases run in parallel. Azure Service Bus sessions let workers handle one case’s messages in arrival order without making every case wait in a single line.</p>
+</header>
+<section><h2 data-say="">The contract that must not skip a step</h2>
+<p data-say="Imagine an enterprise contract assistant handling two fictional contracts. For contract C eight four two, it records a draft, waits for legal approval, then activates the signed version. Contract C nine one seven can move at the same time. If ordinary queue workers act independently, activation could finish before approval.">Imagine an enterprise contract assistant handling two fictional contracts. For contract C-842, it records a draft, waits for legal approval, then activates the signed version. Contract C-917 can move at the same time. If ordinary queue workers act independently, an activation message could finish before the approval message, even if it was received later. <a href="#source-1">[1]</a></p>
+<p data-say="">Set <code>SessionId</code> to the contract ID on every related message. One worker holds the session lock and processes that contract’s messages. Another worker can take a different contract. This is Azure’s sequential convoy pattern. <a href="#source-2">[2]</a></p>
+<div class="callout"><p data-say=""><strong>Key takeaway.</strong> Group messages by the smallest business entity that truly needs ordering, then keep a database version check and idempotent handler behind the session lock.</p></div></section>
+<section><h2 data-say="">What a session guarantees</h2>
+<figure class="flow" data-say="Two contract sessions share one queue. Worker A holds contract C eight four two and handles draft, legal approval and activation in that order. Worker B holds contract C nine one seven at the same time. Each worker updates the contract database after checking the expected business version."><div class="session-grid"><div class="lane"><h3>Contract C-842</h3><div class="steps"><span>Draft · v1</span><i>→</i><span>Legal · v2</span><i>→</i><span>Activate · v3</span></div><div class="worker">Exclusive session lock → Worker A</div></div><div class="lane"><h3>Contract C-917</h3><div class="steps"><span>Draft · v1</span><i>→</i><span>Review · v2</span></div><div class="worker">Different session → Worker B</div></div></div><figcaption>Ordering is per session. Other contracts can be processed in parallel.</figcaption></figure>
+<p data-say="">A session preserves the order in which messages enter that session and gives one receiver an exclusive lock while it is held. It does not order all contracts globally, and it cannot repair messages that producers published in the wrong business order. Put an <code>expected_version</code> in each command and reject or park a gap, such as activation version 3 arriving when the contract is still at version 1. <a href="#source-1">[1]</a></p>
+<p data-say="">Use a session-enabled queue or subscription in Service Bus Standard or Premium. Basic does not support sessions. The optional session state is a small broker-side bookmark; keep the authoritative contract status and audit history in the database. <a href="#source-1">[1]</a></p>
+</section>
+<section><h2 data-say="">A compact Python sender and worker</h2>
+<p data-say="The sender gives each contract the same session I D and each step a stable message I D. The worker accepts the next available session and handles one message before completing it. Apply once is your deterministic database transaction, not a model-generated action. The queue must already be session enabled.">The sender below gives each contract the same session ID and each step a stable message ID. The worker accepts the next available session and handles one message before it completes it. The <code>apply_once</code> callback is your deterministic database transaction, not a model-generated action. The queue must already be created with sessions enabled. <a href="#source-3">[3]</a></p>
+<pre data-say="The Python example uses an Azure credential to send a JSON step with contract ID as session ID and stable step ID as message ID. A worker receives from the next available session, calls an atomic and idempotent database transition, then completes the broker message. The database function must be implemented before use."><code class="language-python"><span class="kw">from</span> azure.identity <span class="kw">import</span> DefaultAzureCredential
+<span class="kw">from</span> azure.servicebus <span class="kw">import</span> (
+    NEXT_AVAILABLE_SESSION, ServiceBusClient, ServiceBusMessage
+)
+<span class="kw">import</span> json
+<span class="kw">import</span> os
+
+namespace = os.environ[<span class="str">&quot;SERVICEBUS_FQDN&quot;</span>]
+queue = <span class="str">&quot;contract-steps&quot;</span>  <span class="cm"># created with sessions enabled</span>
+
+<span class="kw">def</span> publish(contract_id, step_id, expected_version, kind):
+    event = {
+        <span class="str">&quot;contract_id&quot;</span>: contract_id,
+        <span class="str">&quot;step_id&quot;</span>: step_id,
+        <span class="str">&quot;expected_version&quot;</span>: expected_version,
+        <span class="str">&quot;kind&quot;</span>: kind,
+    }
+    <span class="kw">with</span> ServiceBusClient(namespace, DefaultAzureCredential()) <span class="kw">as</span> bus:
+        <span class="kw">with</span> bus.get_queue_sender(queue_name=queue) <span class="kw">as</span> sender:
+            sender.send_messages(ServiceBusMessage(
+                json.dumps(event),
+                session_id=contract_id,
+                message_id=step_id,
+            ))
+
+<span class="kw">def</span> work_once(apply_once):
+    <span class="kw">with</span> ServiceBusClient(namespace, DefaultAzureCredential()) <span class="kw">as</span> bus:
+        <span class="kw">with</span> bus.get_queue_receiver(
+            queue_name=queue,
+            session_id=NEXT_AVAILABLE_SESSION,
+            max_wait_time=<span class="num">10</span>,
+        ) <span class="kw">as</span> receiver:
+            <span class="kw">for</span> message <span class="kw">in</span> receiver.receive_messages(
+                max_message_count=<span class="num">1</span>, max_wait_time=<span class="num">5</span>
+            ):
+                event = json.loads(str(message))
+                apply_once(event)  <span class="cm"># atomic DB transition and dedupe</span>
+                receiver.complete_message(message)</code></pre>
+<p data-say="">Implement <code>apply_once</code> as one PostgreSQL transaction. Insert <code>step_id</code> into a table with a unique key; if it already exists, return the previously recorded result. Otherwise update the contract only when its version equals <code>expected_version</code>, write an audit row, and commit them together. If the version is wrong, roll back and send the case to a gap or conflict path. The snippet deliberately leaves this application-specific transaction as a callback.</p>
+</section>
+<section><h2 data-say="">Failure is still possible</h2>
+<p data-say="Service Bus in peek lock mode offers at least once delivery. Suppose the worker commits legal approval for contract C eight four two, but crashes before completing the broker message. After the session lock expires, another worker may receive the same step. Its stable step I D lets the database handler return the prior result and safely complete the redelivery. This is an illustrative drill.">Service Bus in its default peek-lock mode offers at-least-once delivery. Suppose the worker commits legal approval for C-842, but crashes before <code>complete_message</code> succeeds. After the session lock expires, another worker may receive the same message. Its stable <code>step_id</code> makes <code>apply_once</code> return the prior result, and the worker can complete the redelivery. This outcome is an illustrative failure drill, not a live run. <a href="#source-4">[4]</a></p>
+<div class="table-wrap"><table data-say="A successful database commit followed by a lost completion causes redelivery, so the unique step ID prevents a second business effect. A worker that loses the session lock must stop and retry. A producer that commits contract state but fails before sending a message needs a transactional outbox. Broker duplicate detection helps only within its configured time window."><thead><tr><th>Failure point</th><th>Safe response</th></tr></thead><tbody><tr><td>DB committed; completion lost</td><td>Redelivery checks unique step ID, returns the recorded result, then completes.</td></tr><tr><td>Session lock expires mid-work</td><td>Stop acting on the stale lock; another worker resumes. Renew the session lock for long operations.</td></tr><tr><td>DB change committed; send never happened</td><td>Write an outbox row in the same DB transaction and relay it to Service Bus.</td></tr><tr><td>Producer sends twice</td><td>Reuse MessageId. Duplicate detection can help inside its window; the consumer still checks its own ledger.</td></tr></tbody></table></div>
+<p data-say="">Service Bus duplicate detection tracks the application’s <code>MessageId</code> for a configured window, which defaults to ten minutes. It is useful for uncertain sends, but it does not replace the database’s idempotency check or make cross-service work exactly once. <a href="#source-5">[5]</a></p>
+</section>
+<section><h2 data-say="">Fit it into an Azure deployment</h2>
+<figure class="pipeline" data-say="A contract API on Azure Kubernetes Service commits a contract change and outbox record to PostgreSQL. A relay sends the step to a session-enabled Service Bus queue. AKS workers process sessions by contract and commit idempotent state transitions. The agent proposes a step, while authorization and final business rules stay in the application."><div><b>1 · Agent and API</b><span>Proposed case step</span></div><div><b>2 · PostgreSQL</b><span>State + outbox</span></div><div><b>3 · Service Bus</b><span>Contract session</span></div><div><b>4 · AKS worker</b><span>One session owner</span></div><div><b>5 · Contract DB</b><span>Version + audit</span></div><figcaption>Put business state and the outbox in one database transaction; the broker carries work between services.</figcaption></figure>
+<ol>
+<li data-say="">Keep the API and workers in AKS or another approved container host. Use Microsoft Entra workload identity on AKS and grant separate Service Bus Data Sender and Data Receiver roles at the narrowest suitable scope. <a href="#source-6">[6]</a> <a href="#source-7">[7]</a></li>
+<li data-say="">When an API both changes PostgreSQL state and requests downstream work, commit the state and an outbox row together. A relay publishes the row with a stable step ID and contract session ID, then marks it sent. Retry uncertainty may still publish twice, so retain consumer idempotency. <a href="#source-8">[8]</a></li>
+<li data-say="">Cap worker concurrency across sessions, not within one contract. Monitor queue age, active sessions, lock loss, redeliveries, version gaps and dead-letter messages. A very busy contract remains one serial lane, so choose the session key carefully.</li>
+<li data-say="">Keep the agent’s role narrow. It may suggest “request legal review,” but application code checks permissions, required documents and state transitions before writing the next step. Human approval remains explicit for a binding contract decision.</li>
+</ol></section>
+<section><h2 data-say="">When to use it and what to test</h2>
+<div class="table-wrap"><table data-say="Use sessions when related messages must be processed in arrival order while unrelated cases run in parallel. The cost is a serial lane per case, lock management and recovery logic. An ordinary queue is simpler when work items are independent. Sessions do not replace source database ordering, idempotency or authorization."><thead><tr><th>Design</th><th>Best fit</th><th>Limit</th></tr></thead><tbody><tr><td>Session per contract</td><td>Ordered steps within one case, parallel cases.</td><td>One hot contract can bottleneck; handle locks and retries.</td></tr><tr><td>Ordinary queue</td><td>Independent work items with no shared order.</td><td>Workers may finish related messages out of order.</td></tr><tr><td>One global session</td><td>Rarely appropriate for a tiny serial workflow.</td><td>All contracts wait behind one lane.</td></tr></tbody></table></div>
+<p data-say="">Pilot with two fictional contracts and three steps for C-842. Stop a worker after the database commits version 2 but before completion; replay must leave version 2 and one audit effect. Publish version 3 before version 2 in a separate test; the business version guard must reject or park it. Confirm C-917 continues while C-842 waits. These are expected test outcomes, not production measurements.</p>
+</section>
+<section class="sources"><h2>Primary sources</h2><ol><li id="source-1"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions">Service Bus message sessions</a> — session locks, ordering and session state.</li><li id="source-2"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/sequential-convoy">Sequential convoy pattern</a> — parallel sessions with one active consumer per session.</li><li id="source-3"><a href="https://learn.microsoft.com/en-us/python/api/overview/azure/servicebus-readme">Azure Service Bus Python SDK</a> — session send and receive example.</li><li id="source-4"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-message-loss-and-duplicates">Service Bus delivery and duplicate handling</a> — at-least-once delivery under peek lock.</li><li id="source-5"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection">Service Bus duplicate detection</a> — bounded MessageId detection window.</li><li id="source-6"><a href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview">AKS workload identity</a> — credential flow for AKS workloads.</li><li id="source-7"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-managed-service-identity">Service Bus managed identity access</a> — Data Sender and Data Receiver roles.</li><li id="source-8"><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker">Web-queue-worker architecture</a> — outbox when database updates and message sends must stay aligned.</li></ol><p>Checked 23 December 2026. The contract IDs, events and failure drill are illustrative.</p></section></article></main><div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div>
+<div role="status" id="tb-toast"></div></body></html>

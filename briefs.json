@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-23",
+    "title": "Order agent work by case with Service Bus sessions",
+    "category": "Azure architecture",
+    "summary": "Azure Service Bus sessions serialize related contract steps while other cases continue in parallel.",
+    "takeaway": "Set the session ID to the contract ID, then enforce expected versions and idempotency in the database handler.",
+    "href": "2026-12-23-ordered-agent-work-service-bus-sessions.html",
+    "minutes": 8
+  },
+  {
     "date": "2026-12-22",
     "title": "S3 Vectors hybrid search: meaning and exact codes in one query",
     "category": "AWS architecture",
