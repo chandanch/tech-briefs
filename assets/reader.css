@@ -110,3 +110,18 @@
   article>header,body>.hero,.wrap>.hero {animation:tb-enter .32s ease-out}
 }
 @media print{.tb-end{display:none}}
+
+/* Shared copy control for syntax-highlighted code samples. */
+.tb-code-block {position:relative;min-width:0;max-width:100%}
+.tb-code-block pre {padding-top:3.8rem!important}
+.tb-copy-code {
+  position:absolute;top:11px;right:12px;z-index:1;
+  border:1px solid var(--tb-teal);border-radius:7px;
+  background:var(--tb-teal);color:var(--tb-on-teal);
+  padding:7px 11px;min-height:34px;
+  font:700 12px/1.2 var(--tb-sans);cursor:pointer;
+}
+.tb-copy-code:hover {filter:brightness(1.08)}
+.tb-copy-code:focus-visible {outline:2px solid var(--tb-on-teal);outline-offset:2px}
+.tb-copy-code[data-state=failed] {background:var(--tb-panel);color:var(--tb-ink)}
+@media print {.tb-copy-code {display:none}.tb-code-block pre {padding-top:1rem!important}}
