@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-24",
+    "title": "Let the database catch overlapping contract terms",
+    "category": "PostgreSQL / Data architecture",
+    "summary": "PostgreSQL 18 temporal constraints prevent overlapping contract terms and require call-off periods to be covered by valid terms.",
+    "takeaway": "Put effective dates in half-open ranges, enforce a temporal key, and test overlapping terms and coverage gaps before migration.",
+    "href": "2026-12-24-postgresql-temporal-contract-constraints.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-23",
     "title": "Order agent work by case with Service Bus sessions",
     "category": "Azure architecture",

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PostgreSQL 18 temporal constraints prevent overlapping contract terms and require time-bound references to be fully covered. Includes SQL, test cases and Azure integration.">
+<title>Let the database catch overlapping contract terms | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=theme1">
+<link rel="stylesheet" href="assets/listen.css?v=1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=theme1"></script>
+<script defer src="assets/listen.js?v=1"></script>
+<style>:root{--code:#102426}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}section{margin-top:40px}h2{margin:0 0 13px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:16px 19px;margin:22px 0}.callout p:last-child{margin:0}
+.timeline,.architecture{margin:21px 0;padding:20px;border:1px solid var(--tb-line);background:var(--tb-band);border-radius:14px}
+.periods{display:grid;grid-template-columns:8rem 1fr;gap:10px;align-items:center}.periods b{font-size:14px;color:var(--tb-dark)}.track{display:flex;min-width:0;gap:3px}.track span{background:var(--tb-mist);color:var(--tb-ink);font-size:13px;line-height:1.3;padding:9px;flex:1;border-radius:6px;text-align:center}.track .teal{background:var(--tb-teal);color:white}.track .gap{background:var(--tb-wash);border:1px dashed var(--tb-teal)}
+.architecture .nodes{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.architecture .nodes span{background:var(--tb-panel);border:1px solid var(--tb-line);padding:10px;border-radius:9px;flex:1 1 120px;text-align:center;font-size:14px}.architecture .nodes i{align-self:center;color:var(--tb-teal);font-style:normal}
+figcaption{font-size:14px;color:var(--tb-soft);margin-top:13px}.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px;margin:19px 0}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 13px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e5f1ef;border-radius:12px;padding:17px 19px;overflow-x:auto;font:14px/1.56 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}pre .kw{color:#73d7c8}pre .str{color:#b5e4d8}pre .cm{color:#9eb6b2}pre .num{color:#9ddbd1}
+:not(pre)>code{font-size:.9em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 4px;border-radius:4px}ol,ul{padding-left:23px}li{margin:10px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:690px){.periods{grid-template-columns:1fr}.architecture .nodes i{display:none}main{padding-top:30px}}
+@media(prefers-reduced-motion:no-preference){.track span,.architecture .nodes span{transition:transform .18s ease}.track span:hover,.architecture .nodes span:hover{transform:translateY(-2px)}}
+@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}.timeline,.architecture,.table-wrap{break-inside:avoid}}</style></head><body>
+<div class="tb-bar" role="banner" id="reader-bar"><div class="tb-shell">
+<a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+<div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div>
+</div><div class="tb-progress" aria-hidden="true"></div></div>
+<main><article><header><div class="date">Tech brief · <time datetime="2026-12-24">24 December 2026</time> · PostgreSQL / Data architecture · 7 min read</div>
+<h1 data-say="Let the database catch overlapping contract terms">Let the database catch overlapping contract terms</h1>
+<p data-say="A procurement system can store two prices for the same contract, each with an effective date. What stops those dates from accidentally overlapping? PostgreSQL 18 can make the answer a database rule, not just an application convention." class="lede">A procurement system can store two prices for the same contract, each with an effective date. What stops those dates from accidentally overlapping? PostgreSQL 18 can make the answer a database rule, not just an application convention.</p>
+</header>
+<section><h2 data-say="The simple idea">The simple idea</h2>
+<p data-say="A normal unique key says one row per contract I D. That is too strict when contract terms change over time. A without overlaps key says one term for this contract at any given moment. Postgres 18 added temporal keys and period foreign keys.">A normal unique key says “one row per contract ID.” That is too strict when contract terms legitimately change over time. A <code>WITHOUT OVERLAPS</code> key says “one term for this contract at any given moment.” PostgreSQL 18 added temporal primary and unique keys and <code>PERIOD</code> foreign keys. <a href="#source-1">[1]</a> <a href="#source-2">[2]</a></p>
+<p data-say="Think of each term as a strip on a calendar. The database rejects strips for the same contract that cover the same day. A time-bound reference, such as a call-off order, must be covered by one or more existing contract strips for its entire period.">Think of each term as a strip on a calendar. The database rejects strips for the same contract that cover the same day. A time-bound reference, such as a call-off order, must be covered by one or more existing contract strips for its entire period.</p>
+<figure data-say="Contract 42 has one term from January through March and another from April through June, with no overlap. A call-off from mid-March to mid-April is fully covered by the two terms. A second term beginning in March would overlap and be rejected." class="timeline">
+<div class="periods"><b>Contract 42</b><div class="track"><span class="teal">Jan–Mar · ₹100</span><span class="teal">Apr–Jun · ₹110</span></div><b>Call-off</b><div class="track"><span>15 Mar → 15 Apr<br>covered by both terms</span></div><b>Bad revision</b><div class="track"><span class="gap">Starts 20 Mar → overlap ✕</span></div></div>
+<figcaption>Illustrative dates and prices. Adjacent half-open ranges meet without overlapping.</figcaption></figure>
+</section>
+<section><h2 data-say="A government procurement example">A government procurement example</h2>
+<p data-say="A state department has a framework contract with supplier 7001. Contract 42 pays ₹100 per unit through March and ₹110 from April. A purchasing officer creates a call-off that runs from 15 March to 15 April. The order should reference a valid contract throughout that window. A mistaken March price revision should fail before it can affect invoicing.">A state department has a framework contract with supplier 7001. Contract 42 pays ₹100 per unit through March and ₹110 from April. A purchasing officer creates a call-off that runs from 15 March to 15 April. The order should reference a valid contract throughout that window. A mistaken March price revision should fail before it can affect invoicing.</p>
+<p data-say="The date range type stores each effective window. A half-open range includes its start and excludes its end. This lets April first end one term and begin the next. The b tree gist extension supplies the index support needed for the contract I D.">The range type <code>daterange</code> stores the effective window. The half-open form <code>[start, end)</code> includes the first date and excludes the end date, so 1 April can end one term and begin the next. The <code>btree_gist</code> extension supplies GiST equality support for the integer contract ID. <a href="#source-3">[3]</a></p>
+<pre data-say="Create b tree gist, then a contract terms table with a temporal primary key on contract ID and valid dates. Create call-offs with a period foreign key that requires the delivery window to be covered by contract terms."><code class="language-sql"><span class="kw">CREATE EXTENSION IF NOT EXISTS</span> btree_gist;
+
+<span class="kw">CREATE TABLE</span> contract_terms (
+  contract_id bigint <span class="kw">NOT NULL</span>,
+  supplier_id bigint <span class="kw">NOT NULL</span>,
+  unit_price numeric(10,2) <span class="kw">NOT NULL CHECK</span> (unit_price &gt;= <span class="num">0</span>),
+  valid_at daterange <span class="kw">NOT NULL</span>,
+  <span class="kw">PRIMARY KEY</span> (contract_id, valid_at <span class="kw">WITHOUT OVERLAPS</span>)
+);
+
+<span class="kw">CREATE TABLE</span> call_offs (
+  id bigint <span class="kw">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  contract_id bigint <span class="kw">NOT NULL</span>,
+  delivery_window daterange <span class="kw">NOT NULL</span>,
+  <span class="kw">FOREIGN KEY</span> (contract_id, <span class="kw">PERIOD</span> delivery_window)
+    <span class="kw">REFERENCES</span> contract_terms (contract_id, <span class="kw">PERIOD</span> valid_at)
+);</code></pre>
+<p data-say="The temporal key uses a gist-backed overlap check and forbids empty date ranges. The temporal foreign key checks combined coverage, so adjacent rows can jointly cover an order. It does not decide which price applies on each day.">The temporal key uses a GiST-backed overlap check; it also disallows an empty effective range. The temporal foreign key checks combined coverage, so adjacent term rows can jointly cover one call-off. It does <em>not</em> pick which price to charge on each day. <a href="#source-3">[3]</a></p>
+</section>
+<section><h2 data-say="Try the expected cases">Try the expected cases</h2>
+<pre data-say="Insert two adjacent terms for contract 42. An order from March 15 to April 15 is accepted because the two terms cover it. A new term starting March 20 and ending April 20 is rejected as overlapping. A later order crossing a gap after June 30 is rejected for missing coverage."><code class="language-sql"><span class="kw">INSERT INTO</span> contract_terms <span class="kw">VALUES</span>
+  (<span class="num">42</span>, <span class="num">7001</span>, <span class="num">100.00</span>, daterange(<span class="str">'2027-01-01'</span>, <span class="str">'2027-04-01'</span>, <span class="str">'[)'</span>)),
+  (<span class="num">42</span>, <span class="num">7001</span>, <span class="num">110.00</span>, daterange(<span class="str">'2027-04-01'</span>, <span class="str">'2027-07-01'</span>, <span class="str">'[)'</span>));
+
+<span class="kw">INSERT INTO</span> call_offs (contract_id, delivery_window)
+<span class="kw">VALUES</span> (<span class="num">42</span>, daterange(<span class="str">'2027-03-15'</span>, <span class="str">'2027-04-15'</span>, <span class="str">'[)'</span>));
+<span class="cm">-- Expected: accepted; both adjacent terms supply coverage.</span>
+
+<span class="kw">INSERT INTO</span> contract_terms <span class="kw">VALUES</span>
+  (<span class="num">42</span>, <span class="num">7001</span>, <span class="num">105.00</span>, daterange(<span class="str">'2027-03-20'</span>, <span class="str">'2027-04-20'</span>, <span class="str">'[)'</span>));
+<span class="cm">-- Expected: rejected; term overlaps existing periods.</span></code></pre>
+<p data-say="The outcomes above follow PostgreSQL’s documented constraint semantics; they are illustrative, not a live database test. Run the statements separately in a PostgreSQL 18 test database because the expected error can abort a transaction. Also test an order extending into July: without a July term, the period foreign key must reject it.">The outcomes above follow PostgreSQL’s documented constraint semantics; they are illustrative, not a live database test. Run the statements separately in a PostgreSQL 18 test database because the expected error can abort a transaction. Also test an order extending into July: without a July term, the period foreign key must reject it.</p>
+</section>
+<section><h2 data-say="Where it fits in an Azure design">Where it fits in an Azure design</h2>
+<figure data-say="A purchasing application or agent sends a proposed contract change to a business API. The API checks permissions and approvals, then writes to Azure Database for PostgreSQL Flexible Server version 18. Temporal constraints are the final integrity gate. Audit and search projections consume committed changes, not unchecked proposals." class="architecture"><div class="nodes"><span>Purchasing UI<br>or agent</span><i>→</i><span>Business API<br>approval + authorization</span><i>→</i><span>Azure PostgreSQL 18<br>temporal constraints</span><i>→</i><span>Audit + read model<br>after commit</span></div><figcaption>The database enforces time integrity; the API still owns business authority.</figcaption></figure>
+<p data-say="Azure Database for PostgreSQL Flexible Server supports Postgres 18 and the b tree gist extension. Allow that extension before creating it. Use private network access and a least-privilege application identity. Azure also supports Microsoft Entra authentication for database principals.">Azure Database for PostgreSQL Flexible Server supports PostgreSQL 18 and lists <code>btree_gist</code> for that version. Allow the extension in the server configuration before creating it. Place the server behind private network access and use a least-privilege application identity; Azure supports Microsoft Entra authentication for database principals. <a href="#source-4">[4]</a> <a href="#source-5">[5]</a> <a href="#source-6">[6]</a> <a href="#source-7">[7]</a></p>
+<p data-say="Keep contract approval, supplier eligibility, tenant access, and who may change a rate in the business API. An agent should propose a change through that API, not write terms directly. After a successful commit, publish an audit event or refresh a search view; consumers should use the committed term version.">Keep contract approval, supplier eligibility, tenant access, and who may change a rate in the business API. An agent should propose a change through that API, not write terms directly. After a successful commit, publish an audit event or refresh a search view; consumers should use the committed term version.</p>
+</section>
+<section><h2 data-say="Implementation path and limits">Implementation path and limits</h2>
+<ol>
+<li data-say="Choose one authoritative time axis, such as the legal effective date. Normalize date ranges to half-open boundaries and specify the time zone and calendar policy for any timestamp-based contracts.">Choose one authoritative time axis, such as the legal effective date. Normalize date ranges to half-open boundaries and specify the time zone and calendar policy for any timestamp-based contracts.</li>
+<li data-say="Before migration, detect overlapping legacy rows and uncovered referenced windows. Resolve them with contract owners; a new constraint will reject dirty history.">Before migration, detect overlapping legacy rows and uncovered referenced windows. Resolve them with contract owners; a new constraint will reject dirty history.</li>
+<li data-say="Create the extension and temporal keys in a staging database. Test adjacent terms, an overlap, a gap, empty ranges, concurrent edits and a contract correction that touches existing call-offs.">Create the extension and temporal keys in a staging database. Test adjacent terms, an overlap, a gap, empty ranges, concurrent edits and a contract correction that touches existing call-offs.</li>
+<li data-say="Expose a versioned API operation for approved term changes. Keep an audit record of who approved the change and the source document; the temporal key proves consistency, not legal correctness.">Expose a versioned API operation for approved term changes. Keep an audit record of who approved the change and the source document; the temporal key proves consistency, not legal correctness.</li>
+</ol>
+<div class="table-wrap"><table data-say="The database catches overlapping terms and uncovered reference periods even when multiple writers race. It cannot decide legal approval, the correct supplier, or how to price an order spanning two rates. GiST indexes, migration cleanup, and date-range design add operational cost. A simple single-current-row table may be enough when history is unnecessary."><thead><tr><th>What you gain</th><th>What still needs design</th></tr></thead><tbody><tr><td>No overlapping term for the same contract; a call-off must have full temporal coverage.</td><td>Approval, permissions, supplier identity, legal interpretation and audit provenance.</td></tr><tr><td>One database rule protects concurrent application writers.</td><td>GiST index cost, migration cleanup, correction workflows and range conventions.</td></tr><tr><td>Past and future terms can coexist.</td><td>A spanning order may need to be split or priced by an explicit effective-date rule.</td></tr></tbody></table></div>
+<p data-say="Use this pattern when time-bound terms are central to correctness and several services write them. For a tiny system that only stores the current price, a conventional key may be easier. Temporal constraints model application-effective time; they do not automatically retain every past database edit or replace an audit log.">Use this pattern when time-bound terms are central to correctness and several services write them. For a tiny system that only stores the current price, a conventional key may be easier. Temporal constraints model application-effective time; they do not automatically retain every past database edit or replace an audit log.</p>
+</section>
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://www.postgresql.org/docs/18/release-18.html">PostgreSQL 18 release notes</a> — temporal key and foreign-key introduction.</li>
+<li id="source-2"><a href="https://www.postgresql.org/about/featurematrix/detail/temporal-constraints/">PostgreSQL temporal constraints feature</a> — supported constraint forms.</li>
+<li id="source-3"><a href="https://www.postgresql.org/docs/18/sql-createtable.html">PostgreSQL 18 CREATE TABLE</a> — WITHOUT OVERLAPS, PERIOD and coverage semantics.</li>
+<li id="source-4"><a href="https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-supported-versions">Azure PostgreSQL supported versions</a> — version 18 availability.</li>
+<li id="source-5"><a href="https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-versions">Azure PostgreSQL extension versions</a> — btree_gist support.</li>
+<li id="source-6"><a href="https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-considerations">Azure PostgreSQL extension setup</a> — allow before creation.</li>
+<li id="source-7"><a href="https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-security">Azure PostgreSQL security</a> — private access and managed identity guidance.</li>
+</ol><p>Checked 24 December 2026. IDs, prices and dates are illustrative.</p></section>
+</article></main><div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div>
+<div role="status" id="tb-toast"></div></body></html>
