@@ -13,6 +13,35 @@
   new ResizeObserver(update).observe(document.body);
   update();
 
+  const copyPaths = {
+    copy: 'M8 4h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM4 8H3v11a2 2 0 0 0 2 2h11v-1',
+    copied: 'M20 6 9 17l-5-5',
+    failed: 'M6 6l12 12M18 6 6 18'
+  };
+  function showCopyState(button, state, number) {
+    const labels = {
+      copy: 'Copy code sample ' + number,
+      copied: 'Code copied',
+      failed: 'Could not copy code'
+    };
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', copyPaths[state]);
+    svg.append(path);
+    button.replaceChildren(svg);
+    button.setAttribute('aria-label', labels[state]);
+    button.title = labels[state];
+    if (state === 'copy') delete button.dataset.state;
+    else button.dataset.state = state;
+  }
+
   let copyNumber = 0;
   document.querySelectorAll('pre > code').forEach(code => {
     const pre = code.parentElement;
@@ -27,10 +56,8 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tb-copy-code';
-    button.textContent = 'Copy code';
-    button.setAttribute('aria-label', 'Copy code sample ' + number);
-    button.title = 'Copy code';
     button.setAttribute('aria-live', 'polite');
+    showCopyState(button, 'copy', number);
     frame.append(button);
 
     let reset;
@@ -53,15 +80,9 @@
         field.remove();
         button.focus();
       }
-      button.textContent = copied ? 'Copied!' : 'Copy failed';
-      button.setAttribute('aria-label', copied ? 'Code copied' : 'Could not copy code');
-      button.dataset.state = copied ? 'copied' : 'failed';
+      showCopyState(button, copied ? 'copied' : 'failed', number);
       clearTimeout(reset);
-      reset = setTimeout(() => {
-        button.textContent = 'Copy code';
-        button.setAttribute('aria-label', 'Copy code sample ' + number);
-        delete button.dataset.state;
-      }, 2400);
+      reset = setTimeout(() => showCopyState(button, 'copy', number), 2400);
     });
   });
 })();
