@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-25",
+    "title": "Use Python interpreters to parallelize document prep",
+    "category": "Python / AI workloads",
+    "summary": "Python 3.14 interpreter workers can parallelize compatible CPU-bound document preprocessing before enterprise search indexing.",
+    "takeaway": "Benchmark InterpreterPoolExecutor on representative pages and verify extension compatibility before adopting it over a process pool.",
+    "href": "2026-12-25-python-interpreter-pool-doc-processing.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-24",
     "title": "Let the database catch overlapping contract terms",
     "category": "PostgreSQL / Data architecture",
