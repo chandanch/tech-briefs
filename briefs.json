@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "Treat agent tool results as untrusted evidence",
+    "category": "AI security / Agent architecture",
+    "summary": "A tool response can carry hostile instructions, so an agent needs a separate action gate before it acts on retrieved evidence.",
+    "takeaway": "Keep retrieved text as evidence and recheck identity, case state, approval and recipient in code before any consequential tool call.",
+    "href": "2026-12-26-agent-tool-results-trust-boundary.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-25",
     "title": "Use Python interpreters to parallelize document prep",
     "category": "Python / AI workloads",
