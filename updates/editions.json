@@ -1,0 +1,65 @@
+[
+  {
+    "date": "2026-12-26",
+    "items": [
+      {
+        "id": "fastapi-01685-routing",
+        "announced": "2026-12-25",
+        "topics": [
+          "Python",
+          "Web"
+        ],
+        "status": "Released",
+        "title": "FastAPI speeds up routing in large apps",
+        "summary": "FastAPI 0.168.5 can skip routers that can’t match the request path. In the team’s 600-route benchmark, warm requests ran 2–9× faster than in 0.168.4. The test used minimal handlers, so database-heavy endpoints may see a smaller gain.",
+        "action": "Replay traffic against both versions in staging. Compare the first request and the slowest 5% of warm requests on your busiest routes.",
+        "source": "FastAPI release notes",
+        "url": "https://github.com/fastapi/fastapi/releases/tag/0.168.5"
+      },
+      {
+        "id": "bedrock-eu-inference",
+        "announced": "2026-12-23",
+        "topics": [
+          "Cloud",
+          "AI"
+        ],
+        "status": "Available in the EU",
+        "title": "Bedrock adds EU routing for Claude Fable and Mythos",
+        "summary": "Amazon Bedrock now offers EU inference profiles for Claude Fable 5.2 and Mythos 5.2. Requests can move between EU regions for capacity. Mythos access still requires approval from Anthropic.",
+        "action": "For a client with residency requirements, check the profile and allowed regions before rollout. A contract that requires one specific region needs a tighter constraint.",
+        "source": "AWS announcement",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/claude-fable-mythos-bedrock-eu/"
+      },
+      {
+        "id": "fastmcp-cache-permissions",
+        "announced": "2026-12-22",
+        "topics": [
+          "Security",
+          "Python",
+          "AI"
+        ],
+        "status": "Security patch",
+        "title": "FastMCP rechecks tool access on cache hits",
+        "summary": "FastMCP 4.2.11 and 3.4.17 check whether a tool is still available before returning a cached response. That closes a gap where a disabled tool could still return an earlier result.",
+        "action": "Upgrade the release line you use, including fastmcp-tasks if you run tools as tasks. Cache a test result, disable the tool and confirm the old result stays hidden.",
+        "source": "FastMCP release notes",
+        "url": "https://gofastmcp.com/docs/updates",
+        "brief": "2026-12-26-agent-tool-results-trust-boundary.html"
+      },
+      {
+        "id": "github-code-scanning-webhook",
+        "announced": "2026-12-21",
+        "topics": [
+          "DevOps",
+          "Security"
+        ],
+        "status": "Public preview",
+        "title": "GitHub can signal when code scanning finishes",
+        "summary": "GitHub.com now sends a webhook when it finishes processing a SARIF file, the format many scanners use to share findings. The event fires on both success and failure, so a pipeline can stop polling for results.",
+        "action": "Subscribe to code_scanning_analysis in a test repository. Check the processing outcome before evaluating alerts or letting a deployment proceed.",
+        "source": "GitHub changelog",
+        "url": "https://github.blog/changelog/2026-12-21-new-webhook-event-for-sarif-processing-completion/"
+      }
+    ]
+  }
+]

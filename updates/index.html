@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A daily roundup of cloud, AI, context engineering, Python, web, security and DevOps changes, with original sources and a practical next step for each.">
+  <meta name="theme-color" content="#087c77">
+  <title>What’s New in Tech · Tech Briefs</title>
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="preload" href="../assets/dm-sans-700.woff" as="font" type="font/woff" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  <link rel="stylesheet" href="../assets/base.css?v=theme1">
+  <link rel="stylesheet" href="../assets/home.css?v=theme1">
+  <link rel="stylesheet" href="updates.css?v=1">
+  <script defer src="../assets/base.js?v=theme1"></script>
+  <script defer src="updates.js?v=1"></script>
+</head>
+<body class="digest" id="top">
+  <a class="skip-link" href="#news-content">Skip to updates</a>
+  <header class="tb-bar">
+    <div class="tb-shell">
+      <a class="tb-brand" href="../" aria-label="Tech Briefs home"><img src="../assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a>
+      <nav class="primary" aria-label="Main">
+        <a href="../#today">Today</a>
+        <a href="../#week">Week in focus</a>
+        <a href="../#all">All topics</a>
+        <a class="news-nav" href="./" aria-current="page" aria-label="What’s New in Tech">What’s New<span> in Tech</span></a>
+      </nav>
+      <div class="tb-tools">
+        <a class="tb-icon-button" href="./?archive=1#search" data-icon="search" aria-label="Search all updates" title="Search all updates"></a>
+        <span class="divider"></span>
+        <a href="../#saved" class="tb-saved" id="saved-link" data-icon="bookmark">Saved<span class="saved-count" hidden></span></a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="news-hero">
+      <div class="tb-shell">
+        <div class="news-intro">
+          <span class="news-kicker">Daily digest</span>
+          <h1>What’s New in Tech</h1>
+          <p>What changed, why it matters and what to try next.</p>
+        </div>
+        <svg class="news-art" aria-hidden="true" viewBox="0 0 490 190" fill="none">
+          <defs>
+            <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="1.1" fill="currentColor" opacity=".24"/>
+            </pattern>
+            <linearGradient id="tint" x1="0" y1="0" x2="1" y2=".65">
+              <stop stop-color="currentColor" stop-opacity="0"/>
+              <stop offset=".42" stop-color="currentColor"/>
+              <stop offset=".97" stop-color="currentColor" stop-opacity=".05"/>
+            </linearGradient>
+            <path id="wave" d="M0 106 C76 104 80 45 150 68 S247 179 312 83 S374 23 502 86"/>
+          </defs>
+          <rect width="490" height="190" fill="url(#dots)"/>
+          <g stroke="url(#tint)" stroke-width="1.45">
+            <use href="#wave" transform="translate(0 -22)" opacity="0.35"/>
+            <use href="#wave" transform="translate(-3 -18)" opacity="0.51"/>
+            <use href="#wave" transform="translate(-6 -14)" opacity="0.65"/>
+            <use href="#wave" transform="translate(-9 -10)" opacity="0.78"/>
+            <use href="#wave" transform="translate(-12 -6)" opacity="0.88"/>
+            <use href="#wave" transform="translate(-15 -2)" opacity="0.96"/>
+            <use href="#wave" transform="translate(-18 2)" opacity="1.00"/>
+            <use href="#wave" transform="translate(-21 6)" opacity="1.00"/>
+            <use href="#wave" transform="translate(-24 10)" opacity="0.96"/>
+            <use href="#wave" transform="translate(-27 14)" opacity="0.88"/>
+            <use href="#wave" transform="translate(-30 18)" opacity="0.78"/>
+            <use href="#wave" transform="translate(-33 22)" opacity="0.65"/>
+            <use href="#wave" transform="translate(-36 26)" opacity="0.51"/>
+            <use href="#wave" transform="translate(-39 30)" opacity="0.35"/>
+          </g>
+          <g fill="currentColor" stroke="var(--tb-page)" stroke-width="3">
+            <circle cx="132" cy="70" r="6"/><circle cx="295" cy="85" r="8"/><circle cx="342" cy="51" r="5"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="tb-shell" id="news-content" tabindex="-1">
+      <div class="news-controls">
+        <nav aria-label="Update editions" class="news-tabs">
+          <a id="latest" href="./">Latest edition</a>
+          <a id="collection" href="./?archive=1">Archive</a>
+        </nav>
+        <div class="news-filters">
+          <label class="find" data-icon="search" id="search-field" hidden>
+            <input id="search" type="search" placeholder="Search updates…" aria-label="Search all updates" autocomplete="off">
+          </label>
+          <label class="select">
+            <select id="topic" aria-label="Filter updates by topic"><option value="">All topics</option></select>
+            <span data-icon="chevron"></span>
+          </label>
+        </div>
+      </div>
+      <div id="news-result" role="status">Loading updates…</div>
+      <div id="editions"></div>
+      <noscript>Enable JavaScript to browse editions or <a href="./editions.json">open the update data</a>.</noscript>
+    </div>
+  </main>
+  <footer class="tb-footer"><div class="tb-shell">
+    <a class="tb-brand" href="../"><img src="../assets/mark.svg" width="25" height="25" alt="">Tech Briefs</a>
+    <a href="../#all">All briefs</a>
+    <a class="to-top" href="#top" data-icon="up">Back to top</a>
+  </div></footer>
+  <div role="status" id="tb-toast"></div>
+</body>
+</html>

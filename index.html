@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="assets/listen.css?v=1">
 <script defer src="assets/listen.js?v=1"></script>
   <script defer src="assets/home.js?v=audio1"></script>
+  <link rel="stylesheet" href="updates/updates.css?v=1">
+  <script defer src="updates/updates.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#today">Skip to today’s brief</a>
@@ -25,6 +27,7 @@
         <a href="#today" aria-current="location">Today</a>
         <a href="#week">Week in focus</a>
         <a href="#all">All topics</a>
+        <a class="news-nav" href="./updates/" aria-label="What’s New in Tech">What’s New<span> in Tech</span></a>
       </nav>
       <div class="tb-tools">
         <button type="button" class="tb-icon-button" id="search-shortcut" aria-label="Search all briefs" aria-keyshortcuts="/" title="Search briefs (/)" data-icon="search"></button>
@@ -40,6 +43,16 @@
         <div class="stage" aria-hidden="true">
           <img src="assets/layers.svg?v=theme1" width="600" height="460" alt="" fetchpriority="high">
         </div>
+      </div>
+    </section>
+    <section class="news-strip" aria-labelledby="news-heading">
+      <div class="tb-shell">
+        <div class="news-label">
+          <span class="news-kicker" id="news-stamp">Daily updates</span>
+          <h2 id="news-heading"><a href="./updates/">What’s New in Tech</a></h2>
+        </div>
+        <div id="news-preview"></div>
+        <a class="news-more" href="./updates/">Read updates<span data-icon="right"></span></a>
       </div>
     </section>
     <section id="week" class="band" aria-labelledby="week-heading">
