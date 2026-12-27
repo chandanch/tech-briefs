@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-27",
+    "title": "Keep a permit draft while switching tabs with React Activity",
+    "category": "React / Web architecture",
+    "summary": "React Activity preserves a permit form’s local draft across tab switches while the case API handles durable saves and authorization.",
+    "takeaway": "Wrap frequently revisited panels in Activity, reset them by case ID, and save drafts through a version-checked API.",
+    "href": "2026-12-27-react-activity-permit-workspace.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-26",
     "title": "Treat agent tool results as untrusted evidence",
     "category": "AI security / Agent architecture",

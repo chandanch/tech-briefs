@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Use React Activity to keep a permit form's draft while switching tabs, and learn where server persistence and access checks still belong.">
+<title>Keep a permit draft while switching tabs with React Activity | Tech Brief</title>
+<link rel="icon" href="assets/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/base.css?v=theme1">
+<link rel="stylesheet" href="assets/reader.css?v=copy2">
+<link rel="stylesheet" href="assets/listen.css?v=1">
+<script defer src="assets/base.js?v=theme1"></script>
+<script defer src="assets/reader.js?v=copy2"></script>
+<script defer src="assets/listen.js?v=1"></script>
+<style>
+:root{--code:#102729}
+main{width:min(850px,90%);margin:auto;padding:45px 0 56px}section{margin-top:42px}h2{margin:0 0 13px}p{margin:8px 0 16px}a{text-underline-offset:3px}
+.callout{background:var(--tb-wash);border-left:4px solid var(--tb-teal);border-radius:0 10px 10px 0;padding:16px 19px;margin:22px 0}.callout p:last-child{margin-bottom:0}
+.diagram{border:1px solid var(--tb-line);background:var(--tb-band);border-radius:14px;padding:20px;margin:22px 0}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow div{background:var(--tb-panel);border:1px solid var(--tb-line);border-radius:10px;padding:15px;min-height:114px}.flow b{display:block;color:var(--tb-dark);font-size:14px}.flow small{display:block;color:var(--tb-soft);font-size:13px;line-height:1.45;margin-top:7px}figcaption{color:var(--tb-soft);font-size:14px;margin-top:12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tb-line);border-radius:10px;margin:20px 0}table{border-collapse:collapse;width:100%;min-width:580px;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--tb-line);padding:12px 13px}th{background:var(--tb-wash)}tr:last-child td{border-bottom:0}
+pre{background:var(--code);color:#e4f0ee;border-radius:12px;padding:17px 19px;overflow-x:auto;font:14px/1.56 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}pre .kw{color:#81dfcc}pre .str{color:#c3e8d9}pre .cm{color:#9fb7b3}:not(pre)>code{font-size:.9em;background:var(--tb-mist);color:var(--tb-dark);padding:1px 4px;border-radius:4px}ol,ul{padding-left:23px}li{margin:10px 0}.sources{border-top:1px solid var(--tb-line);padding-top:24px}.sources li{overflow-wrap:anywhere}
+@media(max-width:700px){.flow{grid-template-columns:1fr}main{padding-top:30px}.flow div{min-height:0}}@media(prefers-reduced-motion:no-preference){.flow div{transition:transform .18s ease}.flow div:hover{transform:translateY(-2px)}}@media print{main{width:100%;padding:0}pre{white-space:pre-wrap;break-inside:avoid}.diagram,.table-wrap{break-inside:avoid}}
+</style></head><body>
+<div class="tb-bar" role="banner" id="reader-bar"><div class="tb-shell"><a class="tb-brand" href="./index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Tech Briefs</a><div class="tb-tools"><a class="tb-return" href="./index.html#all" data-icon="left">All topics</a><span class="divider"></span></div></div><div class="tb-progress" aria-hidden="true"></div></div>
+<main><article><header><div class="date">Tech brief · <time datetime="2026-12-27">27 December 2026</time> · React / Web architecture · 7 min read</div>
+<h1 data-say="Keep a permit draft while switching tabs with React Activity">Keep a permit draft while switching tabs with React Activity</h1>
+<p class="lede" data-say="A case officer writes a long permit note, opens the Checks tab to confirm a rule, and returns to find the note gone. React Activity can keep the draft in the browser while the officer moves between tabs. A saved draft still needs the case API.">A case officer writes a long permit note, opens the Checks tab to confirm a rule, and returns to find the note gone. React <code>Activity</code> can keep the draft in the browser while the officer moves between tabs. A saved draft still needs the case API.</p>
+</header>
+<section><h2 data-say="Why the draft disappears">Why the draft disappears</h2>
+<p data-say="Many React tab views render only the selected panel. When Details disappears from the component tree, React removes its input and local state. Selecting Details again creates a new input, often with an empty draft. This is normal behavior for conditional rendering.">Many React tab views render only the selected panel. When <em>Details</em> disappears from the component tree, React removes its input and local state. Selecting it again creates a new input, often with an empty draft. This is normal behavior for conditional rendering. <a href="#source-2">[2]</a></p>
+<p data-say="React nineteen point two introduced Activity with visible and hidden modes. A hidden panel keeps its React and D O M state so switching back can restore the text. React also cleans up its Effects while hidden, and schedules hidden rendering at lower priority.">React 19.2 introduced <code>Activity</code> with <code>visible</code> and <code>hidden</code> modes. A hidden panel keeps its React and DOM state so switching back can restore the text. React cleans up its Effects while hidden and gives hidden rendering lower priority. <a href="#source-1">[1]</a></p>
+<figure class="diagram" data-say="A permit officer starts a draft in Details. Switching to Checks hides Details while preserving its draft in browser memory. Returning to Details shows the same text. Only a separate save request makes the draft durable in the case service."><div class="flow"><div><b>1 · Details</b><small>Officer types a note. The draft lives in the browser.</small></div><div><b>2 · Checks</b><small>Details becomes hidden. Its text remains while the workspace is open.</small></div><div><b>3 · Back to Details</b><small>The note reappears. Save sends it to the case API.</small></div></div><figcaption>Tab switching preserves a working draft. The Save action provides durability.</figcaption></figure>
+</section>
+<section><h2 data-say="The small React change">The small React change</h2>
+<p data-say="Keep both panels mounted under Activity boundaries and change their mode. In this illustrative JavaScript example, the Details component owns its local text. The case identifier is its key, so opening a different permit resets the form rather than carrying the previous case's note across.">Keep both panels mounted under <code>Activity</code> boundaries and change their mode. In this illustrative JSX example, <code>Details</code> owns its local text. The case ID is its key, so opening a different permit resets the form instead of carrying the previous case’s note across. <a href="#source-3">[3]</a></p>
+<pre data-say="The React workspace holds the active tab. Activity hides one panel and reveals the other without discarding its state. The Details form keeps the note locally, and the permit ID key resets it when another case opens. The Save button calls an application function that persists the draft."><code class="language-jsx"><span class="kw">import</span> { Activity, useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> Details({ initialNote, onSave }) {
+  <span class="kw">const</span> [note, setNote] = useState(initialNote);
+  <span class="kw">return</span> (
+    &lt;section aria-label=<span class="str">"Permit details"</span>&gt;
+      &lt;label htmlFor=<span class="str">"case-note"</span>&gt;Case note&lt;/label&gt;
+      &lt;textarea id=<span class="str">"case-note"</span> value={note}
+        onChange={event =&gt; setNote(event.target.value)} /&gt;
+      &lt;button type=<span class="str">"button"</span> onClick={() =&gt; onSave(note)}&gt;
+        Save draft
+      &lt;/button&gt;
+    &lt;/section&gt;
+  );
+}
+
+<span class="kw">function</span> Checks({ permitId }) {
+  <span class="kw">return</span> &lt;section aria-label=<span class="str">"Permit checks"</span>&gt;
+    Review checks for {permitId} in the case service.
+  &lt;/section&gt;
+}
+
+<span class="kw">export default function</span> PermitWorkspace({
+  permitId, initialNote, saveDraft
+}) {
+  <span class="kw">const</span> [tab, setTab] = useState(<span class="str">'details'</span>);
+  <span class="kw">return</span> (
+    &lt;&gt;
+      &lt;nav aria-label=<span class="str">"Permit sections"</span>&gt;
+        &lt;button type=<span class="str">"button"</span> aria-pressed={tab === <span class="str">'details'</span>}
+          onClick={() =&gt; setTab(<span class="str">'details'</span>)}&gt;
+          Details
+        &lt;/button&gt;
+        &lt;button type=<span class="str">"button"</span> aria-pressed={tab === <span class="str">'checks'</span>}
+          onClick={() =&gt; setTab(<span class="str">'checks'</span>)}&gt;
+          Checks
+        &lt;/button&gt;
+      &lt;/nav&gt;
+      &lt;Activity mode={tab === <span class="str">'details'</span> ? <span class="str">'visible'</span> : <span class="str">'hidden'</span>}&gt;
+        &lt;Details key={permitId} initialNote={initialNote}
+          onSave={note =&gt; saveDraft(permitId, note)} /&gt;
+      &lt;/Activity&gt;
+      &lt;Activity mode={tab === <span class="str">'checks'</span> ? <span class="str">'visible'</span> : <span class="str">'hidden'</span>}&gt;
+        &lt;Checks permitId={permitId} /&gt;
+      &lt;/Activity&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<p data-say="Checks is an illustrative placeholder, while saveDraft is supplied by the surrounding app. The example shows tab and draft behavior, not a complete form. Production code should load real checks and report save success or failure.">Here, <code>Checks</code> is an illustrative placeholder and the surrounding app provides <code>saveDraft</code>. The snippet focuses on tab and draft behavior. In production, load real checks from the case service and show a clear save result.</p>
+<div class="callout" data-say="Do not mistake a preserved draft for a saved draft. Refreshing or closing the page can lose the local text. If the officer needs to resume later, save the draft through the API, handle failed requests visibly, and use a case version to prevent an older edit overwriting newer work."><p><strong>Important for case work.</strong> Switching tabs is a local convenience. A refresh or closed browser can lose unsaved text. To resume later, persist the draft through the API, show save failures, and use a case version to reject an older edit that would overwrite newer work.</p></div>
+</section>
+<section><h2 data-say="How it fits an Azure permit system">How it fits an Azure permit system</h2>
+<p data-say="For a browser-based React workspace, Azure Static Web Apps can serve the front end. A linked Azure Container App can host the existing FastAPI case service. Requests to slash A P I on the static site are proxied to the same path on the container app. The FastAPI routes must use that prefix. This integration requires the Static Web Apps Standard plan.">For a browser-based React workspace, Azure Static Web Apps can serve the front end. A linked Azure Container App can host the existing FastAPI case service. Requests to <code>/api</code> on the static site are proxied to the same path on the container app, so the FastAPI routes need that prefix. The linked backend option requires the Static Web Apps Standard plan. <a href="#source-4">[4]</a></p>
+<figure class="diagram" data-say="The case officer uses a React workspace in Azure Static Web Apps. Activity manages tab state in the browser. A save request travels through the static site's slash A P I route to a linked Container App running FastAPI. The case service validates the user and case version, then writes the durable draft to its database."><div class="flow"><div><b>React workspace</b><small>Activity keeps the current tab’s local draft while the officer switches panels.</small></div><div><b>Static Web Apps /api</b><small>Routes save and load requests to the linked Container App.</small></div><div><b>FastAPI + case store</b><small>Checks permissions and version, then records the saved draft.</small></div></div><figcaption>The browser manages temporary UI state. The case service remains the source of record.</figcaption></figure>
+<p data-say="The Static Web Apps proxy can restrict direct traffic to the linked Container App, but the backend still needs to check the officer's permission for the specific permit. Hidden browser content is still on the client, so Activity cannot protect sensitive case data. Load only cases the server authorizes.">The Static Web Apps link can restrict direct traffic to the Container App. The backend still needs to check the officer’s permission for the specific permit. Hidden content remains on the client, so <code>Activity</code> is no access control. Load only cases the server authorizes. <a href="#source-4">[4]</a></p>
+</section>
+<section><h2 data-say="A practical pilot">A practical pilot</h2>
+<ol>
+<li data-say="Check the React version. Activity is available from React nineteen point two, and the example assumes a browser-rendered React workspace.">Check the React version. <code>Activity</code> is available from React 19.2; the example assumes a browser-rendered React workspace.</li>
+<li data-say="Choose two nearby panels that officers switch between often, such as Details and Checks. Keep each panel under its own Activity boundary. Use the permit ID as a key where a change of case must clear local state.">Choose two panels officers switch between often, such as <em>Details</em> and <em>Checks</em>. Put each under its own <code>Activity</code> boundary. Reset the form when the permit ID changes.</li>
+<li data-say="Save a draft with the existing case API. Include the case version in the update contract, return a new version after success, and show an error if the write fails. Reopen the page to prove that the saved note comes from the server.">Save the draft with the existing case API. Include the case version in the update contract, return a new version after success, and show an error if the write fails. Reopen the page to prove the saved note came from the server.</li>
+<li data-say="Test the sequence: type a note, switch to Checks, return, refresh, then open another permit. Switching back should restore unsaved text. Refresh should recover only saved text. The next permit must not inherit the previous permit's draft.">Test the sequence: type a note, switch to Checks, return, refresh, then open another permit. Switching back should restore unsaved text. Refresh should recover saved text. The next permit must not inherit the previous draft.</li>
+</ol>
+</section>
+<section><h2 data-say="Limits and tradeoffs">Limits and tradeoffs</h2>
+<div class="table-wrap"><table data-say="Activity preserves input state and can prepare a likely next panel. It also keeps hidden D O M and state in memory. Effects are cleaned up when hidden, but a media element or other D O M side effect may need explicit cleanup. Prefetching through an Effect does not happen while hidden. Durable drafts and permissions stay in the backend."><thead><tr><th>Benefit</th><th>What to watch</th></tr></thead><tbody>
+<tr><td>Returning to a tab can restore its local draft.</td><td>Hidden DOM and React state still use browser memory. Scope boundaries to panels worth retaining.</td></tr>
+<tr><td>Likely next content can prepare at lower priority.</td><td>React’s hidden pre-rendering can start Suspense-aware data work. A fetch inside an Effect does not run while hidden. <a href="#source-1">[1]</a></td></tr>
+<tr><td>Effects stop while the panel is hidden.</td><td>DOM side effects, including media, may need explicit cleanup. Test subscriptions and cleanup in Strict Mode. <a href="#source-1">[1]</a></td></tr>
+<tr><td>The browser experience feels continuous.</td><td>A durable draft, case authorization and conflict checks still belong in the API.</td></tr>
+</tbody></table></div>
+<p data-say="Use Activity when a person is likely to return to the same workspace panel. Measure memory and interaction speed with a realistic case, especially when panels contain large lists or editors. If a panel is rarely revisited, keeping it mounted may cost more than it helps.">Use <code>Activity</code> when someone is likely to return to the same panel. Measure memory and interaction speed with a realistic case, especially when panels contain large lists or editors. If a panel is rarely revisited, keeping it mounted may cost more than it helps.</p>
+</section>
+<section class="sources"><h2>Primary sources</h2><ol>
+<li id="source-1"><a href="https://react.dev/reference/react/Activity">React Activity reference</a> and <a href="https://react.dev/blog/2025/10/01/react-19-2">React 19.2 release notes</a> — modes, preserved state, Effect cleanup and pre-rendering.</li>
+<li id="source-2"><a href="https://react.dev/learn/preserving-and-resetting-state">React state preservation guide</a> — why conditional panels lose their state.</li>
+<li id="source-3"><a href="https://react.dev/learn/preserving-and-resetting-state#resetting-state-with-a-key">React key guidance</a> — resetting a form when the case identity changes.</li>
+<li id="source-4"><a href="https://learn.microsoft.com/en-us/azure/static-web-apps/apis-container-apps">Microsoft Learn, Static Web Apps with Container Apps</a> and <a href="https://learn.microsoft.com/en-us/azure/static-web-apps/apis-overview">API overview</a> — proxy route, access and plan constraints.</li>
+</ol><p>Checked 27 December 2026. The permit identifiers, workflow and code are illustrative.</p></section>
+</article></main><div class="tb-end"><a href="./index.html#all">← All topics</a><a href="#">Back to top ↑</a></div><div role="status" id="tb-toast"></div></body></html>
