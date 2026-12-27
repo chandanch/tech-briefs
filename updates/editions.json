@@ -1,5 +1,63 @@
 [
   {
+    "date": "2026-12-27",
+    "items": [
+      {
+        "id": "vllm-rust-client-tool-search",
+        "announced": "2026-12-25",
+        "topics": [
+          "Context Engineering",
+          "AI"
+        ],
+        "status": "Released",
+        "title": "vLLM’s Rust frontend can load tools on demand",
+        "summary": "With vLLM 0.36.0, agents using the Rust frontend’s Responses API can start with a single search tool. When the model asks for a capability, your app searches its catalog and sends back only the matching tool descriptions. That leaves more room in the prompt for the user’s documents.",
+        "action": "Run the same tasks with the full catalog and with tool search. Compare input tokens, response time and how often the agent picks the right tool.",
+        "source": "vLLM release notes",
+        "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0"
+      },
+      {
+        "id": "claude-56-always-on-thinking",
+        "announced": "2026-12-21",
+        "topics": [
+          "AI"
+        ],
+        "status": "Released",
+        "title": "Claude Opus and Sonnet 5.6 reject requests that disable thinking",
+        "summary": "Anthropic released Claude Opus 5.6 and Sonnet 5.6 with thinking always on. Apps that explicitly switch it off will get an API error when they move to either model. On the Claude Platform, both models keep their respective 5.5 per-token prices.",
+        "action": "Check the request your gateway sends. For a Sonnet 5.5 workload that disabled thinking, try low effort with a higher output token limit and compare latency and cost per completed task.",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      },
+      {
+        "id": "rds-sql-server-december-2026-updates",
+        "announced": "2026-12-24",
+        "topics": [
+          "Cloud"
+        ],
+        "status": "Available on Amazon RDS",
+        "title": "Amazon RDS adds updates for four SQL Server versions",
+        "summary": "Database teams can now apply cumulative update 28 for SQL Server 2022 or update 11 for SQL Server 2025 on Amazon RDS. AWS also added fixes for SQL Server 2017 and 2019, so teams on those versions can patch without changing major versions.",
+        "action": "Match your instance to the exact RDS build in the AWS announcement. Upgrade a restored snapshot first and run your busiest queries before scheduling production maintenance.",
+        "source": "AWS",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-supports-latest-cumulative-update-gdr-microsoft-sql-server/"
+      },
+      {
+        "id": "node-27-alpha-createhook-deprecation",
+        "announced": "2026-12-23",
+        "topics": [
+          "Web"
+        ],
+        "status": "Alpha",
+        "title": "Node.js 27 alpha marks async_hooks.createHook() as deprecated",
+        "summary": "Node.js 27.0.0-alpha.0.5.0 flags createHook() in the documentation. The API still works, giving teams that use it to trace requests time to test alternatives before upgrading.",
+        "action": "If you use the hook only to carry a request ID, try AsyncLocalStorage. Send two requests at once and check that each log line keeps the right ID across asynchronous calls.",
+        "source": "Node.js release notes",
+        "url": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.5.0"
+      }
+    ]
+  },
+  {
     "date": "2026-12-26",
     "items": [
       {
