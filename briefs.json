@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-28",
+    "title": "Keep restricted documents out of an agent’s RAG results",
+    "category": "Azure AI architecture",
+    "summary": "Carry source permissions into each indexed chunk so AI retrieval returns only evidence the requesting user may read.",
+    "takeaway": "Copy trusted grants onto every chunk, query with the user’s delegated token, and test revocation before rollout.",
+    "href": "2026-12-28-permission-aware-rag-chunks-azure-search.html",
+    "minutes": 8
+  },
+  {
     "date": "2026-12-27",
     "title": "Keep a permit draft while switching tabs with React Activity",
     "category": "React / Web architecture",
