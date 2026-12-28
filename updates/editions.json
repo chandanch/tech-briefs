@@ -1,5 +1,55 @@
 [
   {
+    "date": "2026-12-28",
+    "items": [
+      {
+        "id": "fastapi-mcp-tool-authentication",
+        "announced": "2026-12-27",
+        "topics": [
+          "Python",
+          "AI",
+          "Security"
+        ],
+        "status": "Released",
+        "title": "FastAPI can now host MCP tools with app.mcp()",
+        "summary": "FastAPI 0.169.0 lets teams use FastMCP to offer selected Python functions as tools for AI assistants. The server runs at /mcp by default. FastAPI’s authentication dependencies don’t apply to these tools, even when the same function serves a protected HTTP route.",
+        "action": "Start with a read-only stock lookup. Configure a FastMCP authentication provider with app.mcp(auth=...) and verify that anonymous callers can’t use either the tool or the HTTP route.",
+        "source": "FastAPI release notes",
+        "url": "https://github.com/fastapi/fastapi/releases/tag/0.169.0",
+        "brief": "2026-12-19-inventory-agent-mcp-fastapi.html"
+      },
+      {
+        "id": "github-anthropic-oauth-push-protection",
+        "announced": "2026-12-26",
+        "topics": [
+          "Security",
+          "DevOps",
+          "AI"
+        ],
+        "status": "Released",
+        "title": "GitHub push protection now blocks Anthropic OAuth credentials",
+        "summary": "Repositories with push protection enabled now block Anthropic access tokens, refresh tokens and OAuth client secrets by default. GitHub also alerts teams when it detects Baseten API keys. These updates are free for public repositories and require GitHub Secret Protection for organization-owned private and internal repositories.",
+        "action": "Check that push protection is enabled on repositories that integrate with Claude. Assign someone to review new alerts and revoke any exposed credentials.",
+        "source": "GitHub changelog",
+        "url": "https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/"
+      },
+      {
+        "id": "openclaw-chat-history-after-compaction",
+        "announced": "2026-12-25",
+        "topics": [
+          "Context Engineering",
+          "AI"
+        ],
+        "status": "Beta",
+        "title": "OpenClaw fixes gaps when agents read long chats",
+        "summary": "In OpenClaw 2026.12.24-beta.1, agents can read a long conversation one page at a time without skipping messages in the middle. After OpenClaw shortens a chat to save context space, the chat and its branches no longer reload the full conversation.",
+        "action": "In a test chat, put a unique order number halfway through the conversation. After compaction, ask the agent to find it in the history of both the original chat and a branch.",
+        "source": "OpenClaw release notes",
+        "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.24-beta.1"
+      }
+    ]
+  },
+  {
     "date": "2026-12-27",
     "items": [
       {
