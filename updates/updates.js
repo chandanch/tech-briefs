@@ -23,6 +23,13 @@
     el.href = url;
     return el;
   };
+  const readingLink = (url, label, cls) => {
+    const el = link(url, label, cls);
+    el.target = '_blank';
+    el.rel = 'noopener';
+    el.title = 'Opens in a new tab';
+    return el;
+  };
   const issueUrl = (date, item) => here + '?date=' + date + (item ? '#' + item.id : '');
   const icon = name => BriefUI.icon(name);
   const badgeIcon = {Cloud:'cloud',AI:'chip','Context Engineering':'layers',Python:'code',Web:'code',Security:'lock',DevOps:'pipeline'};
@@ -50,7 +57,7 @@
   function teaser(issue) {
     $('#news-stamp').textContent = format(issue.date) + ' · ' + count(issue.items.length);
     for (const item of issue.items.slice(0,2)) {
-      const a = link(issueUrl(issue.date,item),item.title);
+      const a = readingLink(issueUrl(issue.date,item),item.title);
       a.prepend(topicIcon(item.topics[0]));
       preview.append(a);
     }
@@ -66,15 +73,15 @@
     when.title = 'Announcement date';
     meta.append(category,node('span','release-state',item.status),when);
     const heading = node('h3');
-    heading.append(link(issueUrl(date,item),item.title));
+    heading.append(readingLink(issueUrl(date,item),item.title));
     const next = node('p','team-action');
     next.append(node('strong','','For your team'),document.createTextNode(' ' + item.action));
-    const source = link(item.url,item.source,'original');
+    const source = readingLink(item.url,item.source,'original');
     source.append(icon('right'));
     const links = node('div','dispatch-links');
     links.append(source);
     if (item.brief) {
-      const related = link('../'+item.brief,'Read the related brief','related');
+      const related = readingLink('../'+item.brief,'Read the related brief','related');
       related.append(icon('right'));
       links.append(related);
     }
@@ -82,7 +89,7 @@
     return article;
   }
   function archiveRow(item,date,topic) {
-    const a = link(issueUrl(date,item),'','archive-link');
+    const a = readingLink(issueUrl(date,item),'','archive-link');
     const caption = node('span','archive-tag',topic);
     caption.prepend(topicIcon(topic));
     a.append(caption,node('strong','',item.title),node('span','archive-status',item.status),icon('right'));
@@ -140,7 +147,7 @@
         for (const issue of matches) {
           const section = node('section','news-group');
           const heading = node('h2');
-          const a = link(issueUrl(issue.date),format(issue.date,true));
+          const a = readingLink(issueUrl(issue.date),format(issue.date,true));
           a.append(icon('right'));
           heading.append(a);
           section.append(heading,...issue.items.map(item => archiveRow(item,issue.date,filter.value || item.topics[0])));
