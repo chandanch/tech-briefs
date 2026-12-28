@@ -11,12 +11,12 @@
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
   <link rel="stylesheet" href="assets/base.css?v=theme1">
   <link rel="stylesheet" href="assets/home.css?v=theme1">
-  <script defer src="assets/base.js?v=theme1"></script>
+  <script defer src="assets/base.js?v=links1"></script>
   <link rel="stylesheet" href="assets/listen.css?v=1">
 <script defer src="assets/listen.js?v=1"></script>
-  <script defer src="assets/home.js?v=audio1"></script>
+  <script defer src="assets/home.js?v=links1"></script>
   <link rel="stylesheet" href="updates/updates.css?v=1">
-  <script defer src="updates/updates.js?v=2"></script>
+  <script defer src="updates/updates.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#today">Skip to today’s brief</a>
@@ -27,7 +27,7 @@
         <a href="#today" aria-current="location">Today</a>
         <a href="#week">Week in focus</a>
         <a href="#all">All topics</a>
-        <a class="news-nav" href="./updates/" target="_blank" rel="noopener" title="Opens in a new tab" aria-label="What’s New in Tech">What’s New<span> in Tech</span></a>
+        <a class="news-nav" href="./updates/" aria-label="What’s New in Tech">What’s New<span> in Tech</span></a>
       </nav>
       <div class="tb-tools">
         <button type="button" class="tb-icon-button" id="search-shortcut" aria-label="Search all briefs" aria-keyshortcuts="/" title="Search briefs (/)" data-icon="search"></button>
@@ -49,10 +49,10 @@
       <div class="tb-shell">
         <div class="news-label">
           <span class="news-kicker" id="news-stamp">Daily updates</span>
-          <h2 id="news-heading"><a href="./updates/" target="_blank" rel="noopener" title="Opens in a new tab">What’s New in Tech</a></h2>
+          <h2 id="news-heading"><a href="./updates/">What’s New in Tech</a></h2>
         </div>
         <div id="news-preview"></div>
-        <a class="news-more" href="./updates/" target="_blank" rel="noopener" title="Opens in a new tab">Read updates<span data-icon="right"></span></a>
+        <a class="news-more" href="./updates/">Read updates<span data-icon="right"></span></a>
       </div>
     </section>
     <section id="week" class="band" aria-labelledby="week-heading">

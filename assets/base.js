@@ -29,6 +29,19 @@ const BriefUI = (() => {
   }
   document.querySelectorAll('[data-icon]').forEach(node => node.prepend(icon(node.dataset.icon)));
 
+  // The site shares its GitHub Pages host with other projects.
+  const siteRoot = new URL('../', document.currentScript.src);
+  function configureLink(a) {
+    if (a.protocol !== 'https:' && a.protocol !== 'http:') return;
+    const internal = a.origin === siteRoot.origin &&
+      (a.pathname.startsWith(siteRoot.pathname) || a.pathname === siteRoot.pathname.slice(0, -1));
+    if (internal || a.hasAttribute('download')) return;
+    a.target = '_blank';
+    a.relList.add('noopener');
+    if (!a.title) a.title = 'Opens in a new tab';
+  }
+  document.querySelectorAll('a[href]').forEach(configureLink);
+
   const themeKey = 'tech-briefs.theme';
   const system = matchMedia('(prefers-color-scheme: dark)');
   const theme = document.createElement('button');
@@ -130,5 +143,5 @@ const BriefUI = (() => {
     if(event.persisted) {syncTheme(); saved = loadSaved(); refresh();}
   });
   refresh();
-  return {icon, bookmark, isSaved:file => saved.has(file)};
+  return {icon, bookmark, configureLink, isSaved:file => saved.has(file)};
 })();

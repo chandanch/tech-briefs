@@ -22,6 +22,7 @@
   function link(item, cls, text) {
     const a = el('a',cls,text || item.title);
     a.href = item.href;
+    BriefUI.configureLink(a);
     return a;
   }
   function dateNode(item,small=false) {
