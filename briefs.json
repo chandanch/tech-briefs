@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-29",
+    "title": "Which applications could a failed service affect?",
+    "category": "Graph databases",
+    "summary": "A bounded Neo4j dependency query shows which applications may be affected when a shared service fails and explains each path.",
+    "takeaway": "Record required dependencies with owners and verification times, then test outage queries against known affected and unaffected apps.",
+    "href": "2026-12-29-neo4j-service-dependency-impact.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-28",
     "title": "Keep restricted documents out of an agent’s RAG results",
     "category": "Azure AI architecture",
