@@ -1,5 +1,52 @@
 [
   {
+    "date": "2026-12-29",
+    "items": [
+      {
+        "id": "deep-agents-wcmatch-file-search-patch",
+        "announced": "2026-12-27",
+        "topics": [
+          "Security",
+          "AI",
+          "Python"
+        ],
+        "status": "Security patch",
+        "title": "Deep Agents patches a flaw that could stall file searches",
+        "summary": "LangChain’s Deep Agents 0.7.58 now requires wcmatch 13 or later. The update addresses a flaw that could stall an agent when it checked long, untrusted file paths against certain wildcard patterns. File permissions stay the same, but some searches now return different results.",
+        "action": "Upgrade in staging and rerun your file search tests. In the SDK’s glob tool, use src/** to find files under src. The pattern src/**/ now returns no files.",
+        "source": "LangChain release notes",
+        "url": "https://github.com/langchain-ai/deepagents/releases/tag/deepagents==0.7.58"
+      },
+      {
+        "id": "nextjs-app-router-unicode-build-fix",
+        "announced": "2026-12-27",
+        "topics": [
+          "Web"
+        ],
+        "status": "Canary release",
+        "title": "Next.js fixes a build crash on multilingual routes",
+        "summary": "A route such as /ಕನ್ನಡ could make a Next.js App Router build fail because the encoder couldn’t handle the characters in the path. Next.js 16.6.0-canary.38 converts the text to UTF-8 first. The fix is in a prerelease.",
+        "action": "Try the canary on a test branch. Build a page with a local-language folder name, then open it directly and follow a link to it from another page.",
+        "source": "Next.js release notes",
+        "url": "https://github.com/vercel/next.js/releases/tag/v16.6.0-canary.38"
+      },
+      {
+        "id": "aws-quick-flows-govcloud-us-west",
+        "announced": "2026-12-28",
+        "topics": [
+          "Cloud",
+          "AI"
+        ],
+        "status": "Available in GovCloud (US-West)",
+        "title": "AWS Quick brings scheduled Flows to GovCloud US-West",
+        "summary": "Teams in AWS GovCloud (US-West) can describe a process in chat and have Quick turn it into a workflow they can run on demand or on a schedule. Quick can also produce research reports with citations. AWS says Quick keeps data and model inference in that region.",
+        "action": "Build a weekly supplier review using sample delivery records. Run it manually and check which late shipments it flags before switching on the schedule.",
+        "source": "AWS",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-quick-flows-govcloud-west/"
+      }
+    ]
+  },
+  {
     "date": "2026-12-28",
     "items": [
       {
