@@ -1,5 +1,69 @@
 [
   {
+    "date": "2026-12-30",
+    "items": [
+      {
+        "id": "fastmcp-oauth-refresh-token-endpoint",
+        "announced": "2026-12-28",
+        "topics": [
+          "Security",
+          "Python",
+          "AI"
+        ],
+        "status": "Security patch",
+        "title": "FastMCP restricts where clients send saved refresh tokens",
+        "summary": "FastMCP 4.2.12 records which OAuth endpoint issued each refresh token and sends it back only there. The fix protects new saved logins, but it can’t fully protect credentials already saved by 4.2.11. The default in-memory storage is unaffected.",
+        "action": "After upgrading, clear tokens saved by 4.2.11 and sign in again. Test an unattended client before redeploying it so a browser login won’t block the next run.",
+        "source": "FastMCP release notes",
+        "url": "https://github.com/PrefectHQ/fastmcp/releases/tag/v4.2.12"
+      },
+      {
+        "id": "aws-rds-blue-green-encryption-key-change",
+        "announced": "2026-12-29",
+        "topics": [
+          "Cloud",
+          "Security",
+          "DevOps"
+        ],
+        "status": "Available in all AWS Regions",
+        "title": "Amazon RDS can change encryption keys during a blue/green switch",
+        "summary": "Database teams can now enable encryption or choose a different AWS KMS key on a synchronized copy, then switch traffic over with a short interruption. This works on supported versions of RDS for MySQL, PostgreSQL and MariaDB, plus Aurora MySQL and Aurora PostgreSQL.",
+        "action": "Check your engine version, then rehearse a switch with the target key in staging. Measure how long it takes the application to reconnect.",
+        "source": "AWS",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-blue-green-encryption-changes/"
+      },
+      {
+        "id": "pydantic-ai-deferred-mcp-skills",
+        "announced": "2026-12-28",
+        "topics": [
+          "Context Engineering",
+          "AI",
+          "Python"
+        ],
+        "status": "Released",
+        "title": "Pydantic AI can load MCP skill instructions on demand",
+        "summary": "Pydantic AI 2.85.0 lets agents browse short descriptions of skills offered by an MCP server. The agent reads the full instructions only when it selects a skill, leaving more room for the task. Teams must opt in, and the server must support the Skills extension.",
+        "action": "Install the mcp-skills extra and set include_skills=True on a trusted MCP connection with an explicit ID. Trace one run to check which instructions the agent actually loads.",
+        "source": "Pydantic AI release notes",
+        "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0"
+      },
+      {
+        "id": "azure-functions-cli-hosting-plan-profiles",
+        "announced": "2026-12-28",
+        "topics": [
+          "DevOps",
+          "Cloud"
+        ],
+        "status": "Release candidate",
+        "title": "Azure Functions CLI adds hosting plan profiles for local tests",
+        "summary": "Microsoft’s new azfunc command picks local runtime components that match the target Azure hosting plan. Developers can catch version mismatches before deployment, though profiles don’t reproduce the entire cloud environment. The release candidate runs alongside Core Tools v4.",
+        "action": "For a Flex Consumption app, run azfunc run --profile flex on a development machine and compare the results with staging before changing CI scripts.",
+        "source": "Microsoft Azure",
+        "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/the-azure-functions-cli-release-candidate-is-here-help-us-validate-it/4584632"
+      }
+    ]
+  },
+  {
     "date": "2026-12-29",
     "items": [
       {
