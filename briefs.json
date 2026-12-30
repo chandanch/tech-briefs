@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-30",
+    "title": "Reserve e-commerce stock without overselling",
+    "category": "Azure architecture",
+    "summary": "A same-partition Cosmos DB batch reserves e-commerce stock once, even when checkouts race or a response is lost.",
+    "takeaway": "Create a stable hold ID and conditionally decrement stock in one transactional batch, then retry uncertain outcomes with that same ID.",
+    "href": "2026-12-30-cosmos-db-atomic-stock-reservations.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-29",
     "title": "Which applications could a failed service affect?",
     "category": "Graph databases",
