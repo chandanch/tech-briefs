@@ -1,5 +1,67 @@
 [
   {
+    "date": "2026-12-31",
+    "items": [
+      {
+        "id": "opensearch-document-access-aggregation-fix",
+        "announced": "2026-12-30",
+        "topics": [
+          "Security",
+          "Cloud"
+        ],
+        "status": "Security advisory",
+        "title": "OpenSearch fixes a gap in document access controls",
+        "summary": "AWS disclosed that signed-in users could read restricted documents in the same index through search aggregations, even with document-level security enabled. The flaw affects reads only. There is no configuration workaround.",
+        "action": "Apply service software R20260720-P1 or later on Amazon OpenSearch Service. For self-managed clusters, upgrade the Security Plugin to 3.10.0.0 or later, or 2.19.8.0 on the 2.19 line.",
+        "source": "AWS",
+        "url": "https://aws.amazon.com/security/security-bulletins/2026-241-aws/"
+      },
+      {
+        "id": "langchain-core-message-token-counts",
+        "announced": "2026-12-29",
+        "topics": [
+          "Context Engineering",
+          "Python",
+          "AI"
+        ],
+        "status": "Released",
+        "title": "LangChain keeps token counts when restoring messages",
+        "summary": "LangChain Core 1.9.8 keeps token counts in the expected field when converting Python dictionaries back into messages. That helps teams track usage across saved conversations. Older messages with counts already tucked into extra fields stay that way.",
+        "action": "Save and reload a sample conversation, then compare input and output token counts. Check for incomplete usage records, which now raise a validation error.",
+        "source": "LangChain",
+        "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain-core==1.9.8"
+      },
+      {
+        "id": "amazon-q-business-extension-sign-in-url",
+        "announced": "2026-12-30",
+        "topics": [
+          "AI",
+          "Security",
+          "Web"
+        ],
+        "status": "Security advisory",
+        "title": "Amazon Q Business fixes sign-in suggestions in Chrome and Firefox",
+        "summary": "AWS warned that older versions of the Amazon Q Business browser extension could suggest a fake sign-in page. Version 1.0.2003.0 fixes how the extension checks suggested addresses, but upgrading leaves any saved address in place.",
+        "action": "Update the extension to 1.0.2003.0 or later. If you signed in through a suggestion on an older version, sign out and manually enter your organization’s verified Amazon Q URL.",
+        "source": "AWS",
+        "url": "https://aws.amazon.com/security/security-bulletins/2026-240-aws/"
+      },
+      {
+        "id": "astro-dynamic-attribute-escaping",
+        "announced": "2026-12-29",
+        "topics": [
+          "Web"
+        ],
+        "status": "Released",
+        "title": "Astro fixes early closing tags in embedded content",
+        "summary": "Astro 7.5.5 escapes the less-than sign in dynamic HTML attribute values. For sites that insert text from a content management system, a closing tag inside that text can no longer end a surrounding iframe or noscript element early.",
+        "action": "Rebuild a page with a closing tag in a dynamic attribute and check that the browser keeps the surrounding element intact.",
+        "source": "Astro",
+        "url": "https://github.com/withastro/astro/releases/tag/astro@7.5.5"
+      }
+    ]
+  },
+  {
     "date": "2026-12-30",
     "items": [
       {
