@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-31",
+    "title": "Show a shipment agent's progress with FastAPI SSE",
+    "category": "Python / Agent architecture",
+    "summary": "FastAPI server-sent events show a logistics agent's checked milestones while a shipment investigation runs.",
+    "takeaway": "Stream approved progress labels, persist the final run result, and keep dispatch approval rules in the operations service.",
+    "href": "2026-12-31-fastapi-sse-shipment-agent-progress.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-30",
     "title": "Reserve e-commerce stock without overselling",
     "category": "Azure architecture",
