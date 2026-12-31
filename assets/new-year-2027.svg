@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="celebrate" viewBox="0 0 480 180" fill="none">
+  <style>
+    #celebrate:target .burst {animation:bloom 1.6s cubic-bezier(.2,.75,.3,1) both}
+    #celebrate:target .left {animation-delay:.35s}
+    #celebrate:target .right {animation-delay:.65s}
+    #celebrate:target .stars {animation:glimmer 1.7s ease-in-out 2}
+    @keyframes bloom {
+      from {transform:scale(.38);opacity:0}
+      60% {opacity:1}
+      to {transform:scale(1)}
+    }
+    @keyframes glimmer {50% {opacity:.36}}
+  </style>
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#a5fff0" stop-opacity=".5"/>
+      <stop offset=".32" stop-color="#4bf2cb" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#51efcd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trail">
+      <stop stop-color="#68f3d3" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#7bfce1" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#78f9de" stop-opacity="0"/>
+    </linearGradient>
+    <path id="star" d="M0-8Q.7-.9 6 0Q.7.9 0 8Q-.7.9-6 0Q-.7-.9 0-8" fill="#dafff7"/>
+    <g id="rays">
+      <path d="M0-18V-51M9-34l7-26M15-26l7-12M15-15l22-22"
+            stroke="#74ffe0" stroke-linecap="round" stroke-width="1.65"/>
+      <path d="M3-11l2-9M11-19l1-2M41-41l2-2" stroke="#effffb" stroke-width="2" stroke-linecap="round"/>
+      <circle cy="-59" r="2.7" fill="#d3fff2"/>
+      <circle cx="25" cy="-44" r="2" fill="#79f4da"/>
+      <circle cx="18" cy="-67" r="1.4" fill="#eefffb"/>
+    </g>
+    <g id="fan">
+      <use href="#rays"/>
+      <use href="#rays" transform="rotate(60)"/>
+      <use href="#rays" transform="rotate(120)"/>
+      <use href="#rays" transform="rotate(180)"/>
+      <use href="#rays" transform="rotate(240)"/>
+      <use href="#rays" transform="rotate(300)"/>
+    </g>
+    <g id="firework">
+      <circle r="79" fill="url(#glow)"/>
+      <use href="#fan"/>
+      <use href="#fan" transform="rotate(7.5) scale(.72)" opacity=".55"/>
+      <use href="#star" transform="scale(1.35)"/>
+    </g>
+  </defs>
+  <g stroke="url(#trail)" stroke-width="1">
+    <path d="M0 170C130 122 232 217 480 118"/>
+    <path d="M0 184C148 90 316 235 480 97"/>
+    <path d="M0 160C114 200 303 95 480 178"/>
+    <path d="M0 149C190 205 252 107 480 160" stroke-dasharray="1 5"/>
+  </g>
+  <g transform="translate(234 79)"><g class="burst"><use href="#firework"/></g></g>
+  <g transform="translate(100 105) scale(.62) rotate(-9)"><g class="burst left"><use href="#firework"/></g></g>
+  <g transform="translate(366 95) scale(.78) rotate(14)"><g class="burst right"><use href="#firework"/></g></g>
+  <g class="stars">
+    <use href="#star" x="53" y="53"/>
+    <use href="#star" x="142" y="33"/>
+    <use href="#star" x="162" y="118"/>
+    <use href="#star" x="304" y="29"/>
+    <use href="#star" x="425" y="61"/>
+    <use href="#star" x="314" y="135"/>
+    <use href="#star" x="439" y="120"/>
+  </g>
+  <path d="M24 91h.1M81 46h.1M134 65h.1M172 44h.1M125 151h.1M185 132h.1M277 149h.1M301 92h.1M340 34h.1M405 30h.1M443 85h.1M460 49h.1"
+        stroke="#89ead5" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -13,6 +13,17 @@
     new Intl.DateTimeFormat('en-GB',{...opts,timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z'));
   const shift = (iso,n) => new Date(Date.parse(iso+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
   let today = dayKey(), briefs = [], savedOnly = false;
+  // Use the same Kolkata day as the catalog, including on tabs left open overnight.
+  function updateGreeting() {
+    const day = dayKey();
+    const preview = new URLSearchParams(location.search).get('preview') === 'new-year-2027';
+    $('#new-year').hidden = day !== '2027-01-01' && !preview;
+    if (!preview && (day === '2026-12-31' || day === '2027-01-01')) {
+      const midnight = Date.parse(shift(day, 1) + 'T00:00:00+05:30');
+      setTimeout(updateGreeting, Math.max(0, midnight - Date.now()));
+    }
+  }
+  updateGreeting();
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className=cls;

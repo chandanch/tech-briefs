@@ -10,11 +10,11 @@
   <link rel="preload" href="assets/dm-sans-700.woff" as="font" type="font/woff" crossorigin>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('tech-briefs.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
   <link rel="stylesheet" href="assets/base.css?v=theme1">
-  <link rel="stylesheet" href="assets/home.css?v=theme1">
+  <link rel="stylesheet" href="assets/home.css?v=ny2027">
   <script defer src="assets/base.js?v=links1"></script>
   <link rel="stylesheet" href="assets/listen.css?v=1">
 <script defer src="assets/listen.js?v=1"></script>
-  <script defer src="assets/home.js?v=links1"></script>
+  <script defer src="assets/home.js?v=ny2027"></script>
   <link rel="stylesheet" href="updates/updates.css?v=1">
   <script defer src="updates/updates.js?v=3"></script>
 </head>
@@ -37,6 +37,12 @@
     </div>
   </header>
   <main>
+    <aside id="new-year" aria-label="A New Year wish from Tech Briefs" hidden>
+      <div class="tb-shell">
+        <p class="ny-title">Happy New Year <strong>2027!</strong></p>
+        <p class="ny-wish">Here’s to making time for that idea you’ve been meaning to try.</p>
+      </div>
+    </aside>
     <section id="today" aria-label="Featured brief">
       <div class="tb-shell spotlight">
         <div id="feature" aria-live="polite"><p class="loading">Loading the latest brief…</p></div>
