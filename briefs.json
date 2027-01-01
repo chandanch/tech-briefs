@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-01",
+    "title": "Pause a quality agent for a human release decision",
+    "category": "Azure architecture",
+    "summary": "Azure Durable Functions waits for a quality manager while a manufacturing lot stays quarantined after a failed seal test.",
+    "takeaway": "Race the manager event against a durable timer, then record an idempotent decision while the stock hold remains authoritative.",
+    "href": "2027-01-01-durable-functions-human-quality-review.html",
+    "minutes": 7
+  },
+  {
     "date": "2026-12-31",
     "title": "Show a shipment agent's progress with FastAPI SSE",
     "category": "Python / Agent architecture",
