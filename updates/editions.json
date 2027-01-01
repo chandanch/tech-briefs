@@ -1,5 +1,36 @@
 [
   {
+    "date": "2027-01-01",
+    "items": [
+      {
+        "id": "argo-cd-helm-redis-ha-primary-recovery",
+        "announced": "2026-12-30",
+        "topics": [
+          "DevOps"
+        ],
+        "status": "Released",
+        "title": "Argo CD Helm chart fixes Redis recovery after primary loss",
+        "summary": "Argo CD Helm chart 10.21.0 upgrades the bundled redis-ha chart to 4.48.0. In high-availability deployments, losing the primary and one replica in quick succession could leave the surviving replica waiting for the old primary. The fix lets it take over automatically.",
+        "action": "If you use the bundled Redis HA chart, simulate that pod loss in staging. Check that Redis elects a new primary and Argo CD can sync a test application without manual intervention.",
+        "source": "Argo Helm",
+        "url": "https://github.com/argoproj/argo-helm/releases/tag/argo-cd-10.21.0"
+      },
+      {
+        "id": "fastapi-dependency-cache-memory-retention",
+        "announced": "2026-12-31",
+        "topics": [
+          "Python"
+        ],
+        "status": "Released",
+        "title": "FastAPI stops dependency caches from holding on to old apps",
+        "summary": "FastAPI 0.170.9 fixes a bug that could keep application objects and dependency overrides in memory after use. This matters for test suites that repeatedly create apps and swap real dependencies for test doubles.",
+        "action": "Run the same batch of tests several times in one Python process before and after upgrading. Compare how many app instances remain after garbage collection.",
+        "source": "FastAPI",
+        "url": "https://github.com/fastapi/fastapi/releases/tag/0.170.9"
+      }
+    ]
+  },
+  {
     "date": "2026-12-31",
     "items": [
       {
