@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-02",
+    "title": "Keep one retailer’s meter batch from delaying everyone else",
+    "category": "AWS architecture",
+    "summary": "SQS fair queues help smaller energy retailers get meter checks started while another retailer sends a large batch.",
+    "takeaway": "Set MessageGroupId to the retailer ID on every standard-queue job, then measure wait time for each retailer.",
+    "href": "2027-01-02-sqs-fair-queues-meter-validation.html",
+    "minutes": 7
+  },
+  {
     "date": "2027-01-01",
     "title": "Pause a quality agent for a human release decision",
     "category": "Azure architecture",
