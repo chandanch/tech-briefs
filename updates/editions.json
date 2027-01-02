@@ -1,5 +1,40 @@
 [
   {
+    "date": "2027-01-02",
+    "items": [
+      {
+        "id": "fastmcp-typescript-overlapping-server-names",
+        "announced": "2027-01-01",
+        "topics": [
+          "AI",
+          "Web"
+        ],
+        "status": "Released",
+        "title": "FastMCP fixes calls going to the wrong MCP server",
+        "summary": "If you connected to servers named team and team_docs, FastMCP’s TypeScript client could send a call meant for one server to the other. Version 1.22.0 fixes how MultiServerClient routes calls when one server name starts with another.",
+        "action": "Upgrade @prefecthq/fastmcp-ts to 1.22.0. Give two test servers overlapping names, call a read-only tool on each and check which server received each request.",
+        "source": "FastMCP",
+        "url": "https://github.com/PrefectHQ/fastmcp/releases/tag/%40prefecthq%2Ffastmcp-ts%401.22.0"
+      },
+      {
+        "id": "azure-voice-live-python-telemetry-content-recording",
+        "announced": "2026-12-31",
+        "topics": [
+          "Security",
+          "Cloud",
+          "Python",
+          "AI"
+        ],
+        "status": "Bug fix",
+        "title": "Azure Voice Live fixes a privacy gap in Python telemetry",
+        "summary": "Teams using Azure Voice Live could turn off content recording and still see system instructions and completed replies in their telemetry. The Python SDK now records those details only when content recording is on.",
+        "action": "Upgrade azure-ai-voicelive to 1.3.3. With content recording off, use a unique test phrase in the instructions and ask the assistant to repeat it. Check that the phrase is absent from exported traces.",
+        "source": "Azure SDK for Python",
+        "url": "https://github.com/Azure/azure-sdk-for-python/releases/tag/azure-ai-voicelive_1.3.3"
+      }
+    ]
+  },
+  {
     "date": "2027-01-01",
     "items": [
       {
